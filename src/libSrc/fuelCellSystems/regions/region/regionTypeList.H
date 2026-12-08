@@ -98,6 +98,9 @@ public:
         //  each pathway's conductive current where requested
         void finalizeReactionCurrents();
 
+        //- Return the maximum cell-potential change of the last solves [V].
+        scalar potentialChange() const;
+
         //- Return the maximum sub-mesh Courant number, or -GREAT if none.
         scalar CourantNo() const;
 

@@ -16,7 +16,11 @@ Checks cover:
 
 - Main `system/fvSolution` coupling counts 1 and 2, default 3 when omitted,
   and rejection of zero. Iteration logs are checked for every time step.
-- Main `electricControls`, including galvanostatic and 0.8 V potentiostatic modes.
+- With `couplingTolerance 0.01` and `nCouplingIter 20`, each step stops at the
+  first iteration whose maximum potential change is below the tolerance, or at
+  the limit; at least one step stops early. A negative tolerance is rejected.
+- Main `electricControls`, including galvanostatic and 0.8 V potentiostatic modes,
+  and rejection of a misspelled control entry.
 - Identical current/voltage histories when unused solid sub-mesh files are omitted.
 - General DGM is the SOFC default; omitted and explicit `general` give identical
   histories, species, diffusion coefficients and correction fields.

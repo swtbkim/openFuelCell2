@@ -198,6 +198,17 @@ void Foam::regionTypeList::finalizeReactionCurrents()
 }
 
 
+Foam::scalar Foam::regionTypeList::potentialChange() const
+{
+    scalar change = 0;
+    forAll(*this, i)
+    {
+        change = max(this->operator[](i).potentialChange(), change);
+    }
+    return change;
+}
+
+
 Foam::scalar Foam::regionTypeList::CourantNo() const
 {
     scalar CoNum = -GREAT;

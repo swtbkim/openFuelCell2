@@ -93,15 +93,9 @@ int main(int argc, char* argv[])
     }
     volScalarField& TCell = cell.T();
     volScalarField& kCell = cell.k();
-    volScalarField& rhoCpCell = cell.rhoCp();
     surfaceScalarField& rhoCpPhiCell = cell.rhoCpPhi();
     fvScalarMatrix& QdotCell = cell.Qdot();
     volScalarField& dQdotdTCell = cell.dQdotdT();
-    // thermalSecant state declared by the solver's createFields.H
-    scalarField TSecant(cell.T().size(), Zero);
-    scalarField qSecant(cell.T().size(), Zero);
-    scalarField cSecant(cell.T().size(), Zero);
-    bool secantPrimed = false;
 
     kCell = dimensionedScalar(kCell.dimensions(), 1);
     for (fvPatchScalarField& patch : kCell.boundaryFieldRef())
@@ -127,7 +121,7 @@ int main(int argc, char* argv[])
             QdotCell += dQdotdTCell*dimensionedScalar(dimTemperature, 5);
         }
 
-#include "EEqns.H"
+        cell.solveThermal();
 
         const scalar error = gMax(mag(TCell.primitiveField() - scalar(300)));
         Info<< "Thermal source error for derivative " << derivative << " = "

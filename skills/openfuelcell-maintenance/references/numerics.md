@@ -249,7 +249,8 @@ uses rho*Cp; these coefficients are mapped to the main mesh. The existing
 contribution. Its Cp entry does not add separate skeleton heat storage. Preserve
 the native advection and conduction paths when changing the energy equation.
 
-`src/appSrc/EEqns.H` solves the main energy equation with mapped `QdotCell`.
+`fuelCellSystem::solveThermal()` solves the main energy equation with mapped `Qdot`;
+it also owns the `thermalSecant` state, which is not written for restart.
 Its heat linearisation is `Q(Tk) + min(dQdotdT,0)*(T-Tk)`: negative derivatives
 are implicit and positive derivatives remain explicit through native SuSp.
 The compensation uses the current source-evaluation temperature, not physical

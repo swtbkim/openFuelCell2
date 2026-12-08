@@ -13,7 +13,12 @@ Description
     Top-level main/sub-mesh coupling and thermal-field owner. Coordinates
     regional solves, maps material coefficients and reaction heat to the
     main mesh, and distributes the main temperature to sub-meshes.
-    Owns optional surface-reaction or isothermal battery coupling.
+    Owns the selected volume, surface or battery coupling strategy.
+
+Usage
+    Main system/fvSolution (read every time step):
+        nCouplingIter      3;   // maximum outer iterations, at least 1
+        couplingTolerance  0;   // [V]; stop when the potential changes less
 
 SourceFiles
     fuelCellSystem.C
@@ -35,8 +40,7 @@ namespace Foam
 {
 
 class regionTypeList;
-class surfaceReactionModel;
-class lithiumIonBattery;
+class couplingModel;
 
 /*---------------------------------------------------------------------------*\
                       Class fuelCellSystem Declaration
@@ -86,11 +90,21 @@ class fuelCellSystem
         //- Owned sub-mesh models declared in regionProperties.
         autoPtr<regionTypeList> regions_;
 
-        //- Optional surface model; destroyed before the sub-meshes it uses.
-        autoPtr<surfaceReactionModel> surfaceReaction_;
+        //- Selected coupling strategy; destroyed before the sub-meshes.
+        autoPtr<couplingModel> coupling_;
 
-        //- Optional isothermal battery; destroyed before its sub-meshes.
-        autoPtr<lithiumIonBattery> battery_;
+        //- thermalSecant state: previous thermal-solve temperature [K],
+        //  explicit heat source [W/m3] and derivative estimate [W/(m3 K)].
+        scalarField TSecant_;
+        scalarField qSecant_;
+        scalarField cSecant_;
+
+        //- True once a previous thermal solve supplied secant data.
+        bool secantPrimed_;
+
+        //- Last reported coupling controls, to log run-time changes.
+        label nCouplingIter_;
+        scalar couplingTolerance_;
 
 public:
     // Constructors
@@ -108,20 +122,18 @@ public:
         //- Refresh regions and the optional surface-reaction state.
         void correct();
 
-        //- Solve regions and finalize the optional surface boundary state.
+        //- Advance electrochemistry and transport for one time step, using
+        //  the coupling controls of the main fvSolution.
         void solve();
-
-        //- Advance surface, volume or battery electrochemistry and transport.
-        void solve(const label nCouplingIter);
-
-        //- Solve only the inexpensive electric-region equations
-        void solveElectric();
-
-        //- Refresh and separate requested reaction currents after coupling
-        void finalizeReactionCurrents();
 
         //- Update the reciprocal local time-step field.
         void setRDeltaT();
+
+        //- Assemble and solve the main-mesh temperature equation with the
+        //  mapped coefficients and linearized heat source. Main fvSolution
+        //  options: thermalSecant (default no), thermalSecantMinDeltaT [K]
+        //  (default 0.1).
+        void solveThermal();
 
         //- Map sub-mesh contributions and surface heat onto the main mesh.
         void mapToCell();
@@ -132,10 +144,7 @@ public:
     // Access
 
         //- The initial battery model prescribes temperature instead of heat.
-        bool isothermal() const
-        {
-            return battery_.valid();
-        }
+        bool isothermal() const;
 
         //- Return the thermodynamic temperature field [K].
         const volScalarField& T() const

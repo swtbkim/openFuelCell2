@@ -45,6 +45,25 @@ def main():
         if iterations != expected:
             raise RuntimeError(f'Unexpected coupling iteration sequence: {case}')
 
+    # Each step stops at the first iteration whose maximum potential change is
+    # below couplingTolerance, or at nCouplingIter; tolerance 0 (default,
+    # checked above) keeps the configured count.
+    tolerance, limit = 0.01, 20
+    early = clone(baseline, output, 'SOFC_coupling_tolerance')
+    set_entry(early, 'system/fvSolution', 'nCouplingIter', str(limit))
+    set_entry(early, 'system/fvSolution', 'couplingTolerance', str(tolerance))
+    results[early.name] = solve(early)
+    steps = (early / 'log.run').read_text().split('\nTime = ')[1:]
+    stopped = 0
+    for text in steps:
+        changes = [float(x) for x in re.findall(r'max potential change = (\S+) V', text)]
+        if not changes or any(c < tolerance for c in changes[:-1]) or \
+                (changes[-1] >= tolerance and len(changes) != limit):
+            raise RuntimeError(f'couplingTolerance stopping rule violated: {early}')
+        stopped += changes[-1] < tolerance and len(changes) < limit
+    if len(steps) != args.steps or not stopped:
+        raise RuntimeError(f'couplingTolerance never ended iterations early: {early}')
+
     # The shipped default and an omitted formulation select general DGM.
     for region in ('fuel', 'air'):
         if not list((baseline / f'{args.steps * .001:g}' / region).glob('dgmCorrection.*')):
@@ -110,6 +129,10 @@ def main():
          'invalidMode', 'Unknown electric control mode'),
         ('bad_step', 'constant/regionProperties', 'electricControls/phiEC/maxPhiStep',
          '0', 'maxPhiStep must be greater than zero'),
+        ('misspelled_control', 'constant/regionProperties',
+         'electricControls/phiEC/maxPhistep', '0.1', 'Unknown electricControls/phiEC entry'),
+        ('bad_coupling_tolerance', 'system/fvSolution', 'couplingTolerance',
+         '-1', 'couplingTolerance must be non-negative'),
         ('bad_diffusion_form', 'constant/fuel/diffusivityModel',
          'acl/dustyGasCoeffs/formulation', 'invalid', 'formulation must be general or wilke'),
         ('bad_dgm_porosity', 'constant/fuel/diffusivityModel',

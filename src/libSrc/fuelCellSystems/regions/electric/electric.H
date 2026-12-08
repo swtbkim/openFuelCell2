@@ -125,6 +125,9 @@ private:
         //- Maximum galvanostatic boundary-potential change per solve (V)
         scalar maxPhiStep_;
 
+        //- Maximum cell-potential change of the last solve [V].
+        scalar potentialChange_;
+
         //- Solve the current Newton-linearized potential equation
         void solvePotential();
 
@@ -180,6 +183,12 @@ public:
         virtual void solveElectric()
         {
             solve();
+        }
+
+        //- Return the maximum cell-potential change of the last solve [V].
+        virtual scalar potentialChange() const
+        {
+            return potentialChange_;
         }
 
         //- Map electric heating and thermal coefficients to the main mesh.

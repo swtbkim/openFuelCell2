@@ -13,8 +13,7 @@
 #include "HashPtrTable.H"
 #include "patchToPatchInterpolation.H"
 #include "regionTypeList.H"
-#include "surfaceReactionModel.H"
-#include "lithiumIonBattery.H"
+#include "couplingModel.H"
 
 // * * * * * * * * * * * * * * * Private functions * * * * * * * * * * * * * //
 
@@ -177,21 +176,18 @@ Foam::fuelCellSystem::fuelCellSystem(const fvMesh& mesh)
         ),
         mesh,
         dimensionedScalar(dimVelocity*dimArea, Zero)
-    )
+    ),
+
+    TSecant_(mesh.nCells(), Zero),
+    qSecant_(mesh.nCells(), Zero),
+    cSecant_(mesh.nCells(), Zero),
+    secantPrimed_(false),
+    nCouplingIter_(-1),
+    couplingTolerance_(-1)
 {
     Info<< nl << "Creating regions: " << endl;
     regions_.reset(new regionTypeList(mesh_));
-    surfaceReaction_ = surfaceReactionModel::New(mesh_);
-    if (found("battery"))
-    {
-        if (surfaceReaction_.valid())
-        {
-            FatalIOErrorInFunction(*this)
-                << "Select either battery or surfaceElectroChemistry"
-                << exit(FatalIOError);
-        }
-        battery_.reset(new lithiumIonBattery(mesh_, subDict("battery")));
-    }
+    coupling_ = couplingModel::New(mesh_, *this, regions_());
 }
 
 
@@ -206,11 +202,7 @@ Foam::fuelCellSystem::~fuelCellSystem()
 
 void Foam::fuelCellSystem::correct()
 {
-    regions_->correct();
-    if (surfaceReaction_.valid())
-    {
-        surfaceReaction_->correct();
-    }
+    coupling_->correct();
 }
 
 
@@ -222,59 +214,126 @@ void Foam::fuelCellSystem::setRDeltaT()
 
 void Foam::fuelCellSystem::solve()
 {
-    regions_->solve();
-    if (surfaceReaction_.valid())
+    // Read every step so edits to the main fvSolution apply at run time.
+    const dictionary& controls = mesh_.solutionDict();
+
+    const label nCouplingIter
+        = controls.getOrDefault<label>("nCouplingIter", 3);
+    if (nCouplingIter < 1)
     {
-        surfaceReaction_->finalize();
+        FatalIOErrorInFunction(controls)
+            << "nCouplingIter must be at least 1" << exit(FatalIOError);
     }
+
+    const scalar tolerance
+        = controls.getOrDefault<scalar>("couplingTolerance", 0);
+    if (tolerance < 0)
+    {
+        FatalIOErrorInFunction(controls)
+            << "couplingTolerance must be non-negative" << exit(FatalIOError);
+    }
+
+    if (nCouplingIter != nCouplingIter_ || tolerance != couplingTolerance_)
+    {
+        nCouplingIter_ = nCouplingIter;
+        couplingTolerance_ = tolerance;
+        Info<< "Coupling controls: nCouplingIter " << nCouplingIter
+            << ", couplingTolerance " << tolerance << " V" << nl << endl;
+    }
+
+    coupling_->solve(nCouplingIter, tolerance);
 }
 
 
-void Foam::fuelCellSystem::solve(const label nCouplingIter)
+void Foam::fuelCellSystem::solveThermal()
 {
-    if (battery_.valid())
+    Info<< "Solving for temperature:\n" << endl;
+
+    // Only stabilising heat derivatives are implicit. The supplied derivative
+    // holds current and reaction properties fixed; it is not a full Jacobian.
+    // Anchor the source at the temperature used to evaluate this heat field.
+    fvScalarMatrix E1Eqn
+    (
+        fvm::ddt(rhoCp_, T_) + fvm::div(rhoCpPhi_, T_)
+        + fvm::SuSp(-fvc::div(rhoCpPhi_), T_)
+        - fvm::laplacian(k_, T_) - Qdot_
+        + fvm::SuSp(-dQdotdT_, T_) + dQdotdT_*T_
+    );
+
+    // Optional secant estimate of the heat-source derivative [W/(m3 K)].
+    // Only its stabilizing part is added, anchored at the current T, so a
+    // converged solution is unchanged. It is held where T changed by no more
+    // than thermalSecantMinDeltaT [K].
+    if (mesh_.solutionDict().getOrDefault<Switch>("thermalSecant", false))
     {
-        battery_->solve(nCouplingIter);
-        return;
-    }
+        const scalar minDeltaT = mesh_.solutionDict().getOrDefault<scalar>
+        (
+            "thermalSecantMinDeltaT",
+            0.1
+        );
 
-    if (surfaceReaction_.valid())
-    {
-        correct();
-        solve();
-        return;
-    }
-
-    for (label couplingIter = 0; couplingIter < nCouplingIter; ++couplingIter)
-    {
-        Info<< "\nElectrochemical coupling iteration " << couplingIter + 1
-            << '/' << nCouplingIter << nl << endl;
-
-        correct();
-
-        // Solve flow/species once, then refresh only the electric fields.
-        if (couplingIter == 0)
+        if (minDeltaT <= 0)
         {
-            solve();
+            FatalIOErrorInFunction(mesh_.solutionDict())
+                << "thermalSecantMinDeltaT must be positive"
+                << exit(FatalIOError);
         }
-        else
+
+        // Explicit heat source of this thermal solve [W/m3]
+        const scalarField q(-Qdot_.source()/mesh_.V().field());
+
+        if (secantPrimed_)
         {
-            solveElectric();
+            forAll(q, celli)
+            {
+                const scalar dT = T_[celli] - TSecant_[celli];
+
+                if (mag(dT) > minDeltaT)
+                {
+                    cSecant_[celli] =
+                        max(-(q[celli] - qSecant_[celli])/dT, scalar(0));
+                }
+            }
         }
+
+        TSecant_ = T_.primitiveField();
+        qSecant_ = q;
+        secantPrimed_ = true;
+
+        // Coefficient beyond the implicit part of dQdotdT [W/(m3 K)]
+        volScalarField::Internal secantCoeff
+        (
+            IOobject("thermalSecantCoeff", mesh_.time().timeName(), mesh_),
+            mesh_,
+            dimensionedScalar(dQdotdT_.dimensions(), Zero)
+        );
+
+        secantCoeff.field() = max
+        (
+            cSecant_ - max(-dQdotdT_.primitiveField(), scalar(0)),
+            scalar(0)
+        );
+
+        Info<< "Thermal secant: max coefficient = "
+            << gMax(secantCoeff.field()) << endl;
+
+        E1Eqn += fvm::Sp(secantCoeff, T_) - secantCoeff*T_();
     }
-    finalizeReactionCurrents();
+
+    E1Eqn.relax();
+
+    E1Eqn.solve();
+
+    Info<< "T"
+        << ": min = " << gMin(T_.primitiveField())
+        << ", mean = " << gAverage(T_.primitiveField())
+        << ", max = " << gMax(T_.primitiveField()) << endl;
 }
 
 
-void Foam::fuelCellSystem::solveElectric()
+bool Foam::fuelCellSystem::isothermal() const
 {
-    regions_->solveElectric();
-}
-
-
-void Foam::fuelCellSystem::finalizeReactionCurrents()
-{
-    regions_->finalizeReactionCurrents();
+    return coupling_->isothermal();
 }
 
 
@@ -288,10 +347,7 @@ void Foam::fuelCellSystem::mapToCell()
     Info<< "\nMap to cell \n" << endl;
 
     regions_->mapToCell(*this);
-    if (surfaceReaction_.valid())
-    {
-        surfaceReaction_->addHeat(*this);
-    }
+    coupling_->addHeat(*this);
 }
 
 

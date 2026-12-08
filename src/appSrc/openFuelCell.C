@@ -61,16 +61,6 @@ int main(int argc, char* argv[])
 
     Info<< "\nStarting time loop\n" << endl;
 
-    // Outer reaction/potential corrections within each time step.
-    const label nCouplingIter
-        = mesh.solutionDict().getOrDefault<label>("nCouplingIter", 3);
-
-    if (nCouplingIter < 1)
-    {
-        FatalIOErrorInFunction(mesh.solutionDict())
-            << "nCouplingIter must be at least 1" << exit(FatalIOError);
-    }
-
     fuelCell.mapToCell();
 
     while (runTime.run())
@@ -91,13 +81,13 @@ int main(int argc, char* argv[])
 
         fuelCell.mapFromCell();
 
-        fuelCell.solve(nCouplingIter);
+        fuelCell.solve();
 
         fuelCell.mapToCell();
 
         if (!fuelCell.isothermal())
         {
-#include "EEqns.H"
+            fuelCell.solveThermal();
         }
 
         runTime.write();

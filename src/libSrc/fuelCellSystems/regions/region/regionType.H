@@ -192,6 +192,12 @@ public:
         virtual void solveElectric()
         {}
 
+        //- Return the maximum cell-potential change of the last solve [V].
+        virtual scalar potentialChange() const
+        {
+            return 0;
+        }
+
         //- Request a reaction refresh after the final potential solve.
         virtual bool reactionResolvedCurrent() const
         {

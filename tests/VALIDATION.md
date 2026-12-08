@@ -2098,3 +2098,23 @@ Fresh GCC and Clang builds of the solver, tools and seven test executables
 have no errors. Both pass the regression suite 14 of 14 with all 91 thermal
 solves converged, and their 89 voltage and mean-T histories are identical at
 printed precision.
+
+## Coupling strategies and region dispatch (2026-12-08)
+
+OpenFOAM-v2606, GCC 15.2.0, `linux64GccDPInt32Opt`, isolated builds under
+`.validation/refactor-{base,12,full}` (HEAD, region dispatch/getOrDefault only,
+all changes). All three full builds and the seven test executables compile
+without errors; no deprecation warnings remain.
+
+| Check (3 steps, disposable copies) | Result |
+| --- | --- |
+| SOFC, SOEC, SOFC_CO_H2, SOFC_surface, PEMFC_surface, PEMFC, LIB_DFN, LIB_NP vs HEAD | Written fields byte-identical; ibar/voltage histories identical |
+| Lightweight checks | Passed |
+| dustyGas, thermoCoupling, electricCurrent | Passed |
+| configuration (new: misspelled control, negative tolerance, early stop) | Passed |
+| surfaceReaction `--mpi`, SOFC_X feature case `--mpi` | Passed |
+
+With `couplingTolerance 0.001`, SOFC needed 20, 20 and 15 iterations in its
+first three steps (change 2.0e-3 V after 20 in step 1): the startup coupling
+contracts slowly, so the shipped fixed counts leave mV-level potential changes.
+LIB cases need their shipped `nCouplingIter`; `case_tools.prepare()` sets 3.

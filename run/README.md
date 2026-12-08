@@ -192,7 +192,7 @@ Before solver launch, review these inputs for the chosen models:
 | Input files | What to prepare |
 | --- | --- |
 | `system/controlDict` | Start/restart selection, end time, time step, output controls and required `libs`. The Makefile's `SOLVER` variable selects the executable; changing `application` alone does not change the Make command. |
-| `system/fvSchemes`, `system/fvSolution` | Main thermal discretization, linear solvers and algorithm settings. The top-level `nCouplingIter` in `fvSolution` sets electric coupling iterations per step (default 3, minimum 1; read once at startup). |
+| `system/fvSchemes`, `system/fvSolution` | Main thermal discretization, linear solvers and algorithm settings. The top-level `nCouplingIter` in `fvSolution` sets the maximum electric coupling iterations per step (default 3, minimum 1); `couplingTolerance` [V] stops them once the maximum cell-potential change of an iteration is smaller (default 0: always run `nCouplingIter`). Both are re-read every step. |
 | `system/<region>/fvSchemes`, `system/<region>/fvSolution` | Numerical settings for each sub-mesh and its active equations. |
 | `0.orig/T`, `0.orig/k` | Required main temperature and thermal-conductivity fields for openFuelCell, including their boundary conditions. The current solver reads both at startup; do not omit `k` merely because regional material data are also provided. |
 | `0.orig/<fluid>/` | Fluid fields required by the selected formulation: for example `U`, `T`, `p`, `p_rgh` and species fields in SOFC. Multiphase models also require their phase fields and phase fractions. |

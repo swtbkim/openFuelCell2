@@ -127,6 +127,10 @@ solvers/driftFluxSystem/driftFluxSystem.C
 solvers/driftFluxSystem/driftFluxSystems.C
 
 fuelCellSystem/fuelCellSystem.C
+fuelCellSystem/couplingModels/couplingModel/couplingModel.C
+fuelCellSystem/couplingModels/volumeCoupling/volumeCoupling.C
+fuelCellSystem/couplingModels/surfaceCoupling/surfaceCoupling.C
+fuelCellSystem/couplingModels/batteryCoupling/batteryCoupling.C
 
 regions/electrolyte/electrolyte.C
 regions/electrolyte/binaryElectrolyte/binaryElectrolyte.C

@@ -9,8 +9,9 @@ generated include trees.
 | Responsibility | Source entry point |
 | --- | --- |
 | Application and coupling loop | `src/appSrc/openFuelCell.C` |
-| Main thermal equation | `src/appSrc/EEqns.H` |
+| Main thermal equation | `fuelCellSystem::solveThermal()` in `src/libSrc/fuelCellSystems/fuelCellSystem/` |
 | Main fields and region orchestration | `src/libSrc/fuelCellSystems/fuelCellSystem/` |
+| Volume, surface and battery coupling strategies | `src/libSrc/fuelCellSystems/fuelCellSystem/couplingModels/` |
 | Region selection, ordering and mappings | `src/libSrc/fuelCellSystems/regions/region/` |
 | Potential equation and current control | `src/libSrc/fuelCellSystems/regions/electric/` |
 | Electrolyte interface, binary salt and Nernst-Planck ions | `src/libSrc/fuelCellSystems/regions/electrolyte/` |
@@ -31,34 +32,39 @@ generated include trees.
 
 `constant/regionProperties` declares regional runtime types and sub-mesh names.
 `regionTypeList::reset()` retains fluid -> solid -> electric ordering, then
-appends other declared type keys. The current
-application reads the top-level `nCouplingIter` from the main
-`system/fvSolution` once at startup
-(default 3; minimum 1).
+appends other declared type keys. `fuelCellSystem::solve()` reads the top-level
+`nCouplingIter` (default 3; minimum 1) and `couplingTolerance` (default 0 V;
+non-negative) from the main `system/fvSolution` every time step, so run-time
+edits apply; the log reports each change.
 
 ```text
-startup: fuelCell constructs regions and the optional surface or battery model
+startup: fuelCell constructs regions, then couplingModel::New selects
+         battery, surface or volume coupling (logged)
          fuelCell.mapToCell()
 time step
   advance time; update deltaT or local reciprocal time step
   fuelCell.mapFromCell()
-  fuelCell.solve(nCouplingIter)
-  fuelCell.mapToCell()
-  EEqns.H: solve main temperature unless the battery prescribes it
+  fuelCell.solve(): couplingModel::solve(nCouplingIter, couplingTolerance)
+  fuelCell.mapToCell(): regional mapping, then couplingModel::addHeat()
+  fuelCell.solveThermal() unless couplingModel::isothermal()
   write fields
 ```
 
-`fuelCellSystem::solve(nCouplingIter)` owns the coupling sequence. In volume
-mode it calls `correct()` each iteration, `solve()` for all regions on the
-first iteration, then `solveElectric()` on later iterations. It finishes with
+`volumeCoupling::solve()` calls `correct()` each iteration, `solve()` for all
+regions on the first iteration, then `solveElectric()` on later iterations.
+After each iteration it logs the maximum cell-potential change over electric
+regions and stops when that change is below `couplingTolerance`; the default 0
+never stops early. It finishes with
 `finalizeReactionCurrents()`, which refreshes reaction sources at the last
 potentials and resolves pathway currents only when an electric region requests
 `reactionResolvedCurrent`. Otherwise it returns without another reaction
 evaluation, so written volume `j` can precede the last potential update.
-Surface mode calls
-`correct()` and `solve()` once per time step, regardless of nCouplingIter.
+`surfaceCoupling` calls `correct()`, region `solve()` and surface finalization
+once per time step and ignores both controls. `batteryCoupling` passes
+`nCouplingIter` to the battery, which uses its own `batteryTolerance`.
 `mapToCell()` gathers regional thermal coefficients and reaction heat, then
-adds the owned surface heat. Changing this sequence changes which state
+adds the owned surface heat. A new strategy derives from `couplingModel` and is
+selected in `couplingModel::New`. Changing this sequence changes which state
 species, charge and heat sources represent; document any new synchronization
 point explicitly.
 

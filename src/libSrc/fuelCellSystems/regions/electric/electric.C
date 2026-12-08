@@ -157,7 +157,8 @@ Foam::regionTypes::electric::electric
     galvanostatic_(true),
     ibar_(nullptr),
     voltage_(nullptr),
-    maxPhiStep_(0.2)
+    maxPhiStep_(0.2),
+    potentialChange_(0)
 {
     setFluxRequired(phi_.name());
 
@@ -196,6 +197,42 @@ Foam::regionTypes::electric::electric
                 << exit(FatalIOError);
         }
         galvanostatic_ = (mode == "galvanostatic");
+
+        // Reject misspelled settings instead of silently using defaults;
+        // settings of the other mode are reported and ignored.
+        const wordHashSet galvanostaticKeys
+        (
+            {"ibar", "ibarCoeffs", "maxPhiStep"}
+        );
+        const wordHashSet potentiostaticKeys({"voltage", "voltageCoeffs"});
+        const wordHashSet& activeKeys
+            = galvanostatic_ ? galvanostaticKeys : potentiostaticKeys;
+        const wordHashSet& otherKeys
+            = galvanostatic_ ? potentiostaticKeys : galvanostaticKeys;
+        for (const entry& e : controlDict)
+        {
+            const word& key = e.keyword();
+            if
+            (
+                key == "mode" || key == "patchName" || key == "zoneName"
+             || activeKeys.found(key)
+            )
+            {
+                continue;
+            }
+            if (otherKeys.found(key))
+            {
+                WarningInFunction
+                    << "Ignoring electricControls/" << regionName << '/'
+                    << key << " in " << mode << " mode" << endl;
+                continue;
+            }
+            FatalIOErrorInFunction(controlDict)
+                << "Unknown electricControls/" << regionName << " entry "
+                << key << "; valid " << mode << " entries: mode patchName "
+                << "zoneName " << flatOutput(activeKeys.sortedToc())
+                << exit(FatalIOError);
+        }
 
         if (galvanostatic_)
         {
@@ -467,6 +504,8 @@ void Foam::regionTypes::electric::solve()
 {
     Info<< "\nSolve for region " << name() << ":\n" << endl;
 
+    const scalarField phiOld(phi_.primitiveField());
+
     if (control_ && galvanostatic_)
     {
         const label patchID = boundaryMesh().findPatchID(patchName_);
@@ -538,6 +577,9 @@ void Foam::regionTypes::electric::solve()
                 << endl;
         }
     }
+
+    potentialChange_ =
+        max(gMax(mag(phi_.primitiveField() - phiOld)), scalar(0));
 
     // Use the same face conductivity and corrections as the potential equation.
     fvScalarMatrix currentEqn
