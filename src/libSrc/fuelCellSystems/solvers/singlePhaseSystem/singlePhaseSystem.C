@@ -63,7 +63,7 @@ void Foam::singlePhaseSystem::solve()
 #include "createFields.H"
 #include "createRhoUfIfPresent.H"
 
-    Switch Y(pimple_.dict().lookupOrDefault<Switch>("Y", true));
+    Switch Y(pimple_.dict().getOrDefault<Switch>("Y", true));
 
     // --- Pressure-velocity PIMPLE corrector loop
     while (pimple_.loop())

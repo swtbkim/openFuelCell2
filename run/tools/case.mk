@@ -23,10 +23,10 @@ SOLVER_ARGS ?=
 help:
 	@printf '%s\n' \
 	  'make mesh                  Prepare serial meshes and initial fields' \
-	  'make preprocessing         Prepare regions from an existing parent mesh' \
-	  'make parallel              Prepare co-located parent/child partitions' \
+	  'make preprocessing         Prepare regions from an existing main mesh' \
+	  'make parallel              Prepare co-located main/sub-mesh partitions' \
 	  'make srun / run            Run the serial / parallel solver' \
-	  'make reconstruct / view    Reconstruct / export parent and all regions' \
+	  'make reconstruct / view    Reconstruct / export main and all regions' \
 	  'make clean                 Delete generated meshes, fields and results' \
 	  'make meshForce             Rebuild serial meshes with backup' \
 	  'make importMesh UNV=FILE    Import and prepare a UNV mesh'

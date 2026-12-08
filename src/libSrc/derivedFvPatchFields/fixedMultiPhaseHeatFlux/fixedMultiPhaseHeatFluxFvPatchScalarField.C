@@ -59,8 +59,8 @@ fixedMultiPhaseHeatFluxFvPatchScalarField
 :
     fixedValueFvPatchScalarField(p, iF, dict),
     q_("q", dict, p.size()),
-    relax_(dict.lookupOrDefault<scalar>("relax", 1.0)),
-    Tmin_(dict.lookupOrDefault<scalar>("Tmin", 273))
+    relax_(dict.getOrDefault<scalar>("relax", 1.0)),
+    Tmin_(dict.getOrDefault<scalar>("Tmin", 273))
 {
 }
 

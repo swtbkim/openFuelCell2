@@ -187,6 +187,28 @@ public:
         //- Solve the equations owned by this model or sub-mesh.
         virtual void solve() = 0;
 
+        //- Re-solve only the potential equation in later volume-mode
+        //  coupling iterations; regions without one do nothing.
+        virtual void solveElectric()
+        {}
+
+        //- Request a reaction refresh after the final potential solve.
+        virtual bool reactionResolvedCurrent() const
+        {
+            return false;
+        }
+
+        //- Resolve per-pathway conductive currents at the final potentials.
+        virtual void solveReactionCurrents()
+        {}
+
+        //- Return the maximum Courant number of this sub-mesh's flow, or
+        //  -GREAT when it does not limit the global time step.
+        virtual scalar CourantNo() const
+        {
+            return -GREAT;
+        }
+
         //- Map sub-mesh contributions onto the main mesh.
         virtual void mapToCell(fuelCellSystem&) = 0;
 

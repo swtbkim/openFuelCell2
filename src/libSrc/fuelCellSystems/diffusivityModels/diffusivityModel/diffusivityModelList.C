@@ -8,6 +8,7 @@
 \*---------------------------------------------------------------------------*/
 
 #include "diffusivityModelList.H"
+#include "dustyGas.H"
 #include "volFields.H"
 #include "IOdictionary.H"
 #include "compositionInput.H"
@@ -121,7 +122,7 @@ void Foam::diffusivityModelList::reset(const dictionary& dict)
     labelList dustyOwner(mesh_.nCells(), -1);
     forAll(*this, j)
     {
-        if (this->operator[](j).type() != "dustyGas")
+        if (!isA<diffusivityModels::dustyGas>(this->operator[](j)))
         {
             continue;
         }
@@ -137,6 +138,19 @@ void Foam::diffusivityModelList::reset(const dictionary& dict)
         }
     }
     coupled_.reset(new dustyGasTransport(mesh_, *this));
+}
+
+
+bool Foam::diffusivityModelList::usesDustyGas() const
+{
+    forAll(*this, i)
+    {
+        if (isA<diffusivityModels::dustyGas>(this->operator[](i)))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 

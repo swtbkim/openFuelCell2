@@ -638,7 +638,7 @@ Foam::MomentumTransferPhaseSystem<BasePhaseSystem>::phiFs
 
         const bool implicitPhasePressure
             = this->mesh_.solverDict(phase.volScalarField::name())
-                  .template lookupOrDefault<Switch>
+                  .template getOrDefault<Switch>
                   (
                       "implicitPhasePressure",
                       false
@@ -813,7 +813,7 @@ Foam::MomentumTransferPhaseSystem<BasePhaseSystem>::phiFfs
 
         const bool implicitPhasePressure
             = this->mesh_.solverDict(phase.volScalarField::name())
-                  .template lookupOrDefault<Switch>
+                  .template getOrDefault<Switch>
                   (
                       "implicitPhasePressure",
                       false

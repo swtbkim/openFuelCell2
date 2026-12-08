@@ -81,6 +81,9 @@ public:
         //- Solve the equations owned by this model or sub-mesh.
         virtual void solve();
 
+        //- Return the maximum Courant number of the relative phase flux.
+        virtual scalar CourantNo() const;
+
         //- Map sub-mesh contributions onto the main mesh.
         virtual void mapToCell(fuelCellSystem&);
 

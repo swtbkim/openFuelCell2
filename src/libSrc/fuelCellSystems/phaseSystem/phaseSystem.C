@@ -164,7 +164,7 @@ Foam::phaseSystem::phaseSystem(const fvMesh& mesh)
 
     MRF_(mesh_),
 
-    continuous_(lookupOrDefault<word>("continuous", phaseModels_[0].name())),
+    continuous_(getOrDefault<word>("continuous", phaseModels_[0].name())),
 
     p_rgh_
     (
@@ -541,7 +541,7 @@ void Foam::phaseSystem::setRDeltaT()
 
     const dictionary& LTSdict = this->subDict("LTS");
 
-    scalar maxCo(LTSdict.lookupOrDefault<scalar>("maxCo", 0.2));
+    scalar maxCo(LTSdict.getOrDefault<scalar>("maxCo", 0.2));
 
     // Maximum phase-fraction (relative-flux) Courant number. This limits
     // the local pseudo-time step based on the relative flux phir, which
@@ -549,13 +549,13 @@ void Foam::phaseSystem::setRDeltaT()
     // phase-fraction update at the two-phase front (e.g. water front in
     // the GDL of a PEMFC air region). The key was present in every
     // regionProperties dictionary but previously ignored.
-    scalar maxAlphaCo(LTSdict.lookupOrDefault<scalar>("maxAlphaCo", 0.2));
+    scalar maxAlphaCo(LTSdict.getOrDefault<scalar>("maxAlphaCo", 0.2));
 
-    scalar maxDeltaT(LTSdict.lookupOrDefault<scalar>("maxDeltaT", GREAT));
+    scalar maxDeltaT(LTSdict.getOrDefault<scalar>("maxDeltaT", GREAT));
 
     scalar rDeltaTSmoothingCoeff
     (
-        LTSdict.lookupOrDefault<scalar>("rDeltaTSmoothingCoeff", 0.02)
+        LTSdict.getOrDefault<scalar>("rDeltaTSmoothingCoeff", 0.02)
     );
 
     // Damping coefficient (1-0) limiting the rate at which the reciprocal
@@ -563,7 +563,7 @@ void Foam::phaseSystem::setRDeltaT()
     // unstable oscillation of the pseudo-time step. 1 = un-damped.
     scalar rDeltaTDampingCoeff
     (
-        LTSdict.lookupOrDefault<scalar>("rDeltaTDampingCoeff", 1.0)
+        LTSdict.getOrDefault<scalar>("rDeltaTDampingCoeff", 1.0)
     );
 
     // Cache the reciprocal time-step for damping

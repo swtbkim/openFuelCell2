@@ -35,7 +35,7 @@ Foam::nernstModel::nernstModel
             IOobject::groupName
             (
                 nernstName,
-                dict.lookupOrDefault<word>("reactionName", word::null)
+                dict.getOrDefault<word>("reactionName", word::null)
             ),
             phase1.mesh().time().timeName(),
             phase1.mesh(),
@@ -50,7 +50,7 @@ Foam::nernstModel::nernstModel
     rxnList_(dict_.lookup("RxnList")),
     deltaH_(nernst_.size(), 0.0),
     deltaS_(nernst_.size(), 0.0),
-    residualY_(dict_.lookupOrDefault<scalar>("residualY", 1.0e-6))
+    residualY_(dict_.getOrDefault<scalar>("residualY", 1.0e-6))
 {
     if (!rxnList_.found("e") || mag(rxnList_["e"]) < SMALL)
     {

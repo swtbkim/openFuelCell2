@@ -22,7 +22,7 @@ Foam::AnisothermalPhaseModel<BasePhaseModel>::filterPressureWork
     const volScalarField& alpha = *this;
 
     scalar pressureWorkAlphaLimit
-        = this->thermo_->lookupOrDefault("pressureWorkAlphaLimit", 0.0);
+        = this->thermo_->getOrDefault("pressureWorkAlphaLimit", 0.0);
 
     if (pressureWorkAlphaLimit > 0)
     {

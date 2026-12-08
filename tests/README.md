@@ -11,6 +11,7 @@ checkout.
 | Area | Entry point | Purpose |
 | --- | --- | --- |
 | Source paths | `check_case_paths.py` | Case-insensitive paths and flattened include collisions |
+| Bundled tools | `check_bundled_tools.py` | Tutorial `tools/` helpers match `run/tools` except the usage line |
 | Build drivers | `build/test_allwmake.py` | Dependency order and failure propagation using mock commands; no compilation |
 | Source style | `style/check_sources.py`, `style/test_style.py` | Header metadata, layout audit and formatter regressions |
 | DGM kernel | `dustyGas/test_kernel.C` | OpenFOAM transport identities and binary/ternary limits |
@@ -46,6 +47,8 @@ These checks need only Python's standard library:
 ```bash
 python3 -B tests/check_case_paths.py
 python3 -B tests/check_case_paths.py --self-test
+python3 -B tests/check_bundled_tools.py
+python3 -B tests/check_bundled_tools.py --self-test
 python3 -B tests/style/check_sources.py
 python3 -B -m unittest discover -s tests/style -p 'test_*.py' -v
 python3 -B -m unittest discover -s tests/build -p 'test_*.py' -v
@@ -58,6 +61,11 @@ scripts in `run/tools/tests/`:
 ```bash
 python3 -B -m unittest discover -s run/tools/tests -p 'test_*.py' -v
 ```
+
+GitLab CI ([.gitlab-ci.yml](../.gitlab-ci.yml)) runs these lightweight checks on
+every push. Its `build-v2606` job compiles the project when the CI variable
+`OPENFOAM_IMAGE` names an OpenFOAM-v2606 image with compilers; it checks the
+build only, not solver behavior.
 
 ## OpenFOAM regression checks
 

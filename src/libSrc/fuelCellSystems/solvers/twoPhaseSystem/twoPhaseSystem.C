@@ -237,7 +237,7 @@ void Foam::twoPhaseSystem::solveAlpha(phaseModel& phase1)
             alpha2,
             phase1.alphaMax(),
             phase2.alphaMax(),
-            alphaControls.lookupOrDefault<bool>("reportAlphaBounding", false)
+            alphaControls.getOrDefault<bool>("reportAlphaBounding", false)
         );
     }
 }
@@ -342,12 +342,12 @@ void Foam::twoPhaseSystem::solve()
 
     Switch faceMomentum
     (
-        pimple_.dict().lookupOrDefault<Switch>("faceMomentum", false)
+        pimple_.dict().getOrDefault<Switch>("faceMomentum", false)
     );
 
     word activePhase
     (
-        pimple_.dict().lookupOrDefault<word>("activePhase", phase1_.name())
+        pimple_.dict().getOrDefault<word>("activePhase", phase1_.name())
     );
 
 #include "pUf/createRDeltaTf.H"
@@ -359,13 +359,13 @@ void Foam::twoPhaseSystem::solve()
 
     int nEnergyCorrectors
     (
-        pimple_.dict().lookupOrDefault<int>("nEnergyCorrectors", 1)
+        pimple_.dict().getOrDefault<int>("nEnergyCorrectors", 1)
     );
 
     Switch implicitPhasePressure
     (
         mesh.solverDict(alpha1.name())
-            .lookupOrDefault<Switch>("implicitPhasePressure", false)
+            .getOrDefault<Switch>("implicitPhasePressure", false)
     );
 
     // --- Pressure-velocity PIMPLE corrector loop

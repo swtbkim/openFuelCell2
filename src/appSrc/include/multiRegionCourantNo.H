@@ -15,16 +15,5 @@ Usage
     declaring its required fields and controls.
 \*---------------------------------------------------------------------------*/
 
-scalar CoNum = -GREAT;
+scalar CoNum = regions.CourantNo();
 
-forAll(regions, i)
-{
-    if (regions[i].type() == "fluid")
-    {
-        const phaseSystem& phase
-            = regions[i].lookupObject<phaseSystem>(phaseSystem::propertiesName);
-
-        CoNum
-            = max(regionCourantNo(regions[i], runTime, phase.phirMag()), CoNum);
-    }
-}

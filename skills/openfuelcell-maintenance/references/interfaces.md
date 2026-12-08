@@ -350,7 +350,11 @@ Keep model configuration dictionaries owned where lifetime spans constructor
 locals; do not retain references to temporary per-reaction dictionaries.
 
 For a new region or phase-system composite, inspect the `New` selectors and
-runtime registration files as well as the class implementation. The long
+runtime registration files as well as the class implementation. `regionTypeList`
+dispatches by virtual call, not by type name: a region overrides
+`solveElectric()`, `reactionResolvedCurrent()`, `solveReactionCurrents()` or
+`CourantNo()` (defaults: no-op, false, no-op, -GREAT) to take part in later
+coupling iterations, current attribution or the global time-step limit. The long
 `interfaceCompositionPhaseChangeDriftFluxSystem` name is a registered composite
 in `solvers/driftFluxSystem/driftFluxSystems.C`, not a standalone class file.
 
@@ -366,4 +370,6 @@ The shared Python helpers are CLI entry points, not a promised stable Python
 API. If changing their functions, inspect imports: `partition_case.py` imports
 `regions`, `ready` and `fingerprint` from `prepare_case.py`. Keep tutorial
 Make recipes consistent with any CLI changes. Propagate common helper fixes to
-the bundled tutorial copies; do not change the main/sub-mesh addressing contract.
+the bundled tutorial copies; `tests/check_bundled_tools.py` fails when a copy
+differs from `run/tools` beyond its case-local usage line. Do not change the
+main/sub-mesh addressing contract.

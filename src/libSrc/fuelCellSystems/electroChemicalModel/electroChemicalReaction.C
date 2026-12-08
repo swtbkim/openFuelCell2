@@ -12,6 +12,7 @@
 #include "phaseSystem.H"
 #include "activationOverpotentialModel.H"
 #include "dissolvedModel.H"
+#include "noneDWModel.H"
 
 #include "constants.H"
 #include "HashSet.H"
@@ -38,7 +39,7 @@ electroChemicalReaction
     ),
     thermo_(thermo),
     chemicalReaction_(nullptr),
-    dissolved_(this->template lookupOrDefault<Switch>("dissolved", true))
+    dissolved_(this->template getOrDefault<Switch>("dissolved", true))
 {
     // Select the standard OpenFOAM combustion/chemistry model using its own
     // properties file; reaction mechanisms are parsed by OpenFOAM itself.
@@ -320,7 +321,7 @@ correctWater
         activity[id] = act0[cells[c]];
         transfer[id] = 0;
     }
-    if (dissolved_ && dw.type() == "none")
+    if (dissolved_ && isA<dissolvedModels::noneDWModel>(dw))
     {
         FatalErrorInFunction
             << "dissolved true requires an enabled dissolved-water model"

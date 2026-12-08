@@ -51,7 +51,7 @@ Foam::heatTransferModel::heatTransferModel
     (
         "residualAlpha",
         dimless,
-        dict.lookupOrDefault<scalar>
+        dict.getOrDefault<scalar>
         (
             "residualAlpha",
             pair_.ordered() ? pair_.dispersed().residualAlpha().value()

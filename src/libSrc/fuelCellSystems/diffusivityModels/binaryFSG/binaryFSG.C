@@ -40,10 +40,10 @@ Foam::diffusivityModels::binaryFSG::binaryFSG
     diffusivityModel(name, mesh, diff, dict),
     Tname_(dict_.lookup("Tname")),
     pName_(dict_.lookup("pName")),
-    spA_(dict_.lookupOrDefault<word>("speciesA", word::null)),
+    spA_(dict_.getOrDefault<word>("speciesA", word::null)),
     mA_(0),
     vA_(0),
-    spB_(dict_.lookupOrDefault<word>("speciesB", word::null)),
+    spB_(dict_.getOrDefault<word>("speciesB", word::null)),
     mB_(0),
     vB_(0)
 {

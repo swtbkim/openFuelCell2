@@ -31,9 +31,9 @@ dustyGas::dustyGas
 )
 :
     diffusivityModel(name, mesh, diff, dict),
-    formulation_(dict.lookupOrDefault<word>("formulation", "general")),
-    Tname_(dict.lookupOrDefault<word>("Tname", "T")),
-    pName_(dict.lookupOrDefault<word>("pName", "p")),
+    formulation_(dict.getOrDefault<word>("formulation", "general")),
+    Tname_(dict.getOrDefault<word>("Tname", "T")),
+    pName_(dict.getOrDefault<word>("pName", "p")),
     epsTau_(1),
     diameter_("dPore", dimLength, dict)
 {

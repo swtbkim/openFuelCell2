@@ -51,7 +51,7 @@ Foam::swarmCorrections::TomiyamaSwarm::TomiyamaSwarm
     (
         "residualAlpha",
         dimless,
-        dict.lookupOrDefault<scalar>
+        dict.getOrDefault<scalar>
         (
             "residualAlpha",
             pair_.dispersed().residualAlpha().value()

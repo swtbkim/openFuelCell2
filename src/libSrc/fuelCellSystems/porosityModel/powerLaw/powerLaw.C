@@ -37,7 +37,7 @@ Foam::porousZones::powerLaw::powerLaw
     porousZone(name, modelType, mesh, dict, cellZoneName),
     C0_(readScalar(coeffs_.lookup("C0"))),
     C1_(readScalar(coeffs_.lookup("C1"))),
-    rhoName_(coeffs_.lookupOrDefault<word>("rho", "rho"))
+    rhoName_(coeffs_.getOrDefault<word>("rho", "rho"))
 {
 }
 

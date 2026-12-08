@@ -86,7 +86,7 @@ Foam::activationOverpotentialModel::activationOverpotentialModel
             IOobject::groupName
             (
                 "eta",
-                dict.lookupOrDefault<word>
+                dict.getOrDefault<word>
                 (
                     "reactionName",
                     phase.mesh().name()
@@ -101,14 +101,14 @@ Foam::activationOverpotentialModel::activationOverpotentialModel
         phase.mesh(),
         dimensionedScalar("eta", dimensionSet(1, 2, -3, 0, 0, -1, 0), 0.0)
     ),
-    phaseChange_(dict_.lookupOrDefault<Switch>("phaseChange", true)),
+    phaseChange_(dict_.getOrDefault<Switch>("phaseChange", true)),
     zoneName_(dict_.lookup("zoneName")),
     regions_(dict_.subDict("regions")),
     species_(dict_.subDict("species")),
     phiNames_(dict_.lookup("phiNames")),
-    relax_(dict_.lookupOrDefault<scalar>("relax", 1.0)),
-    alpha_(dict_.lookupOrDefault<scalar>("alpha", 0.5)),
-    gamma_(dict_.lookupOrDefault<scalar>("gamma", 1.0)),
+    relax_(dict_.getOrDefault<scalar>("relax", 1.0)),
+    alpha_(dict_.getOrDefault<scalar>("alpha", 0.5)),
+    gamma_(dict_.getOrDefault<scalar>("gamma", 1.0)),
     j0_("j0", dimCurrent/dimVolume, dict_),
 
     j_
@@ -118,7 +118,7 @@ Foam::activationOverpotentialModel::activationOverpotentialModel
             IOobject::groupName
             (
                 "j",
-                dict.lookupOrDefault<word>("reactionName", word::null)
+                dict.getOrDefault<word>("reactionName", word::null)
             ),
             phase_.mesh().time().timeName(),
             phase_.mesh(),
@@ -263,7 +263,7 @@ void Foam::activationOverpotentialModel::correctCharge()
         chargeFields_.setSize(6);
         const word reactionName
         (
-            dict_.lookupOrDefault<word>("reactionName", phase_.mesh().name())
+            dict_.getOrDefault<word>("reactionName", phase_.mesh().name())
         );
         forAll(roles, r)
         {

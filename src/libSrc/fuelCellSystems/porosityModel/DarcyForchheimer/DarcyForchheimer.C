@@ -40,13 +40,13 @@ Foam::porousZones::DarcyForchheimer::DarcyForchheimer
     D_(cellZoneIDs_.size()),
     sqrtD_(cellZoneIDs_.size()),
     F_(cellZoneIDs_.size()),
-    rhoName_(coeffs_.lookupOrDefault<word>("rho", "thermo:rho")),
-    muName_(coeffs_.lookupOrDefault<word>("mu", "thermo:mu")),
-    nuName_(coeffs_.lookupOrDefault<word>("nu", "thermo:nu")),
-    alphaName_(coeffs_.lookupOrDefault<word>("alpha", "alpha")),
-    theta_(coeffs_.lookupOrDefault<scalar>("theta", 0.0)),
-    sigma_(coeffs_.lookupOrDefault<scalar>("sigma", 0.0)),
-    alphaMin_(coeffs_.lookupOrDefault<scalar>("alphaMin", 1.0e-6))
+    rhoName_(coeffs_.getOrDefault<word>("rho", "thermo:rho")),
+    muName_(coeffs_.getOrDefault<word>("mu", "thermo:mu")),
+    nuName_(coeffs_.getOrDefault<word>("nu", "thermo:nu")),
+    alphaName_(coeffs_.getOrDefault<word>("alpha", "alpha")),
+    theta_(coeffs_.getOrDefault<scalar>("theta", 0.0)),
+    sigma_(coeffs_.getOrDefault<scalar>("sigma", 0.0)),
+    alphaMin_(coeffs_.getOrDefault<scalar>("alphaMin", 1.0e-6))
 {
     adjustNegativeResistance(dXYZ_);
     adjustNegativeResistance(fXYZ_);
@@ -320,7 +320,7 @@ void Foam::porousZones::DarcyForchheimer::dpcds
     volTensorField& dpcds
 )
 {
-    word phaseName(coeffs_.lookupOrDefault<word>("water", "water"));
+    word phaseName(coeffs_.getOrDefault<word>("water", "water"));
 
     word alphaName(IOobject::groupName(alphaName_, phaseName));
 

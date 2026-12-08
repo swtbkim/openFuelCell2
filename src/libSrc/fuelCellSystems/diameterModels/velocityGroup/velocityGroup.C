@@ -205,10 +205,10 @@ Foam::diameterModels::velocityGroup::velocityGroup
     (
         phase_.mesh()
             .solverDict(popBalName_)
-            .lookupOrDefault<Switch>("renormalizeAtRestart", false)
+            .getOrDefault<Switch>("renormalizeAtRestart", false)
      || phase_.mesh()
                .solverDict(popBalName_)
-               .lookupOrDefault<Switch>("renormalize", false)
+               .getOrDefault<Switch>("renormalize", false)
     )
     {
         renormalize();
@@ -282,7 +282,7 @@ void Foam::diameterModels::velocityGroup::postSolve()
     (
         phase_.mesh()
             .solverDict(popBalName_)
-            .lookupOrDefault<Switch>("renormalize", false)
+            .getOrDefault<Switch>("renormalize", false)
     )
     {
         renormalize();

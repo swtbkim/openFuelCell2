@@ -142,7 +142,7 @@ void Foam::driftFluxSystem::solve()
 
     Switch faceMomentum
     (
-        pimple.dict().lookupOrDefault<Switch>("faceMomentum", false)
+        pimple.dict().getOrDefault<Switch>("faceMomentum", false)
     );
 
 #include "pUf/createRDeltaTf.H"

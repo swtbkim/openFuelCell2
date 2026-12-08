@@ -9,6 +9,7 @@
 
 #include "fvCFD.H"
 #include "fluid.H"
+#include "regionCourantNo.H"
 #include "fuelCellSystem.H"
 #include "patchToPatchInterpolation.H"
 #include "addToRunTimeSelectionTable.H"
@@ -49,6 +50,12 @@ Foam::regionTypes::fluid::~fluid()
 void Foam::regionTypes::fluid::solve()
 {
     phases_->solve();
+}
+
+
+Foam::scalar Foam::regionTypes::fluid::CourantNo() const
+{
+    return regionCourantNo(*this, time(), phases_->phirMag());
 }
 
 

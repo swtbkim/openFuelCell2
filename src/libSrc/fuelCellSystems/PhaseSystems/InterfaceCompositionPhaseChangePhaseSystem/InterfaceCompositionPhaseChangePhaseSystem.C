@@ -99,7 +99,7 @@ InterfaceCompositionPhaseChangePhaseSystem(const fvMesh& mesh)
     BasePhaseSystem(mesh),
     nInterfaceCorrectors_
     (
-        this->template lookupOrDefault<label>("nInterfaceCorrectors", 1)
+        this->template getOrDefault<label>("nInterfaceCorrectors", 1)
     )
 {
     this->generatePairsAndSubModels

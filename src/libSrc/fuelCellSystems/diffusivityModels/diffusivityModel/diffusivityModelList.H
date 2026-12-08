@@ -90,17 +90,7 @@ public:
         }
 
         //- Report whether any zone selects dustyGas, including its Wilke form.
-        bool usesDustyGas() const
-        {
-            forAll(*this, i)
-            {
-                if (this->operator[](i).type() == "dustyGas")
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
+        bool usesDustyGas() const;
 
         //- Return active status
         bool active() const;

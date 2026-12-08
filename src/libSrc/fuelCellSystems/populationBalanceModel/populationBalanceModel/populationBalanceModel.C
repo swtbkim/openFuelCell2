@@ -1030,7 +1030,7 @@ void Foam::diameterModels::populationBalanceModel::solve()
     const dictionary& solutionControls = mesh_.solverDict(name_);
     bool solveOnFinalIterOnly
     (
-        solutionControls.lookupOrDefault<bool>("solveOnFinalIterOnly", false)
+        solutionControls.getOrDefault<bool>("solveOnFinalIterOnly", false)
     );
 
     calcAlphas();

@@ -60,7 +60,7 @@ Foam::phaseModel::phaseModel
     (
         "residualAlpha",
         dimless,
-        fluid.subDict(phaseName).lookupOrDefault<scalar>
+        fluid.subDict(phaseName).getOrDefault<scalar>
         (
             "residualAlpha",
             1.0e-4
@@ -68,7 +68,7 @@ Foam::phaseModel::phaseModel
     ),
     alphaMax_
     (
-        fluid.subDict(phaseName).lookupOrDefault<scalar>("alphaMax", 1.0)
+        fluid.subDict(phaseName).getOrDefault<scalar>("alphaMax", 1.0)
     )
 {
     //     Info << word(fluid.lookup("type")) << endl;

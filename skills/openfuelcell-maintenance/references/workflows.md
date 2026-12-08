@@ -221,6 +221,9 @@ python3 run/tools/prepare_case.py --help
 python3 run/tools/partition_case.py --help
 ```
 
+After copying a helper fix into the tutorials, run
+`python3 -B tests/check_bundled_tools.py`; GitLab CI runs it on every push.
+
 For case Makefile changes, run `python3 run/tools/tests/test_case_make.py -v`.
 It dry-runs every tutorial and exercises help, parameter forwarding, solver
 failure propagation, copied-case local tools and guarded cleanup in disposable directories. The cleanup

@@ -112,7 +112,7 @@ Foam::regionTypes::electric::electric
     ),
     reactionResolvedCurrent_
     (
-        dict_.lookupOrDefault<Switch>("reactionResolvedCurrent", false)
+        dict_.getOrDefault<Switch>("reactionResolvedCurrent", false)
     ),
     reactionCurrentNames_(),
     reactionCurrents_(),
@@ -150,7 +150,7 @@ Foam::regionTypes::electric::electric
         zeroGradientFvPatchScalarField::typeName
     ),
     control_(false),
-    dissolveOnOff_(dict_.lookupOrDefault<Switch>("dissolveOnOff", false)),
+    dissolveOnOff_(dict_.getOrDefault<Switch>("dissolveOnOff", false)),
     patchName_(word::null),
     zoneName_(word::null),
     cellZoneIDs_(),
@@ -201,7 +201,7 @@ Foam::regionTypes::electric::electric
         {
             ibar_.reset(Function1<scalar>::New("ibar", controlDict, this));
             maxPhiStep_
-                = controlDict.lookupOrDefault<scalar>("maxPhiStep", 0.2);
+                = controlDict.getOrDefault<scalar>("maxPhiStep", 0.2);
 
             if (maxPhiStep_ <= 0)
             {

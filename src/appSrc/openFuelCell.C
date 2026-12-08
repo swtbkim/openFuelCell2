@@ -63,7 +63,7 @@ int main(int argc, char* argv[])
 
     // Outer reaction/potential corrections within each time step.
     const label nCouplingIter
-        = mesh.solutionDict().lookupOrDefault<label>("nCouplingIter", 3);
+        = mesh.solutionDict().getOrDefault<label>("nCouplingIter", 3);
 
     if (nCouplingIter < 1)
     {

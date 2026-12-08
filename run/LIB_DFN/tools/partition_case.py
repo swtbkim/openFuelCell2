@@ -9,7 +9,7 @@
 
 """Create co-located parent/region partitions and processor-local region addressing."""
 # Parallel preparation: partition only the parent natively; child meshes inherit its processor IDs.
-# Example: python3 run/tools/partition_case.py --case run/SOFC
+# Example inside this case: python3 tools/partition_case.py --case .
 # Read the method and rank count from system/decomposeParDict; --force forces regeneration.
 # Outputs: processorN, partition IDs under constant, regional manual dictionaries and log.partition.
 # Previous processor outputs and replaced files are saved under .partition-backups.

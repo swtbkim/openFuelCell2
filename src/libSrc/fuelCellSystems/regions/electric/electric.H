@@ -159,13 +159,13 @@ public:
         }
 
         //- Report whether pathway current diagnostics are requested.
-        bool reactionResolvedCurrent() const
+        virtual bool reactionResolvedCurrent() const
         {
             return reactionResolvedCurrent_;
         }
 
         //- Resolve current vectors after reaction sources are refreshed
-        void solveReactionCurrents();
+        virtual void solveReactionCurrents();
 
         //- Correct fields
         virtual void correct();
@@ -175,6 +175,12 @@ public:
 
         //- Solve PDEs
         virtual void solve();
+
+        //- Re-solve the potential in later coupling iterations.
+        virtual void solveElectric()
+        {
+            solve();
+        }
 
         //- Map electric heating and thermal coefficients to the main mesh.
         virtual void mapToCell(fuelCellSystem&);

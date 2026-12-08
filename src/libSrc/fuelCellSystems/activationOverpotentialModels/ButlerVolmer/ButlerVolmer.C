@@ -35,13 +35,13 @@ Foam::activationOverpotentialModels::ButlerVolmer<Thermo>::ButlerVolmer
     ActivationOverpotentialModel<Thermo>(phase, dict),
     maxExpArg_
     (
-        dict.lookupOrDefault<scalar>
+        dict.getOrDefault<scalar>
         (
             "maxExpArg",
             butlerVolmerDefaultMaxExpArg
         )
     ),
-    maxEta_(dict.lookupOrDefault<scalar>("maxEta", butlerVolmerDefaultMaxEta))
+    maxEta_(dict.getOrDefault<scalar>("maxEta", butlerVolmerDefaultMaxEta))
 {
     if (maxExpArg_ <= 0)
     {

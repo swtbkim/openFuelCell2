@@ -11,7 +11,6 @@
 #include "volFields.H"
 #include "IOdictionary.H"
 #include "fuelCellSystem.H"
-#include "electric.H"
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
@@ -171,10 +170,7 @@ void Foam::regionTypeList::solveElectric()
 {
     forAll(*this, i)
     {
-        if (this->operator[](i).type() == "electric")
-        {
-            this->operator[](i).solve();
-        }
+        this->operator[](i).solveElectric();
     }
 }
 
@@ -184,14 +180,9 @@ void Foam::regionTypeList::finalizeReactionCurrents()
     bool requested = false;
     forAll(*this, i)
     {
-        const regionType& region = this->operator[](i);
-        if (isA<regionTypes::electric>(region))
-        {
-            requested = requested
-             || refCast<const regionTypes::electric>(region)
-                       .reactionResolvedCurrent();
-        }
+        requested = requested || this->operator[](i).reactionResolvedCurrent();
     }
+
     if (!requested)
     {
         return;
@@ -202,12 +193,19 @@ void Foam::regionTypeList::finalizeReactionCurrents()
     correct();
     forAll(*this, i)
     {
-        regionType& region = this->operator[](i);
-        if (isA<regionTypes::electric>(region))
-        {
-            refCast<regionTypes::electric>(region).solveReactionCurrents();
-        }
+        this->operator[](i).solveReactionCurrents();
     }
+}
+
+
+Foam::scalar Foam::regionTypeList::CourantNo() const
+{
+    scalar CoNum = -GREAT;
+    forAll(*this, i)
+    {
+        CoNum = max(this->operator[](i).CourantNo(), CoNum);
+    }
+    return CoNum;
 }
 
 

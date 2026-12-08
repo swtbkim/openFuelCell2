@@ -32,9 +32,9 @@ Foam::sigmaModels::lambdaSigma::lambdaSigma
 :
     sigmaModel(mesh, sigmaDictionary),
     lambdaName_(sigmaDictionary_.lookup("lambdaName")),
-    TName_(sigmaDictionary_.lookupOrDefault<word>("T", "T")),
-    catalyst_(sigmaDictionary_.lookupOrDefault<Switch>("catalyst", false)),
-    corr_(sigmaDictionary_.lookupOrDefault<scalar>("corr", 1.0))
+    TName_(sigmaDictionary_.getOrDefault<word>("T", "T")),
+    catalyst_(sigmaDictionary_.getOrDefault<Switch>("catalyst", false)),
+    corr_(sigmaDictionary_.getOrDefault<scalar>("corr", 1.0))
 {
 }
 
@@ -82,11 +82,11 @@ void Foam::sigmaModels::lambdaSigma::correct(volScalarField& sigmaField) const
             {
                 scalar porNaf
                 (
-                    sigmaDictionary_.lookupOrDefault<scalar>("porNaf", 1.0)
+                    sigmaDictionary_.getOrDefault<scalar>("porNaf", 1.0)
                 );
                 scalar por
                 (
-                    sigmaDictionary_.lookupOrDefault<scalar>("porosity", 0.0)
+                    sigmaDictionary_.getOrDefault<scalar>("porosity", 0.0)
                 );
 
                 sigmaField[cellI] *= pow((scalar(1) - por)*porNaf, 1.5);

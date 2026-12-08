@@ -53,9 +53,9 @@ Foam::diameterModels::coalescenceModels::PrinceBlanch::PrinceBlanch
 )
 :
     coalescenceModel(popBal, dict),
-    C1_("C1", dimless, dict.lookupOrDefault<scalar>("C1", 0.356)),
-    h0_("h0", dimLength, dict.lookupOrDefault<scalar>("h0", 1e-4)),
-    hf_("hf", dimLength, dict.lookupOrDefault<scalar>("h0", 1e-8)),
+    C1_("C1", dimless, dict.getOrDefault<scalar>("C1", 0.356)),
+    h0_("h0", dimLength, dict.getOrDefault<scalar>("h0", 1e-4)),
+    hf_("hf", dimLength, dict.getOrDefault<scalar>("h0", 1e-8)),
     turbulentCollisions_(dict.lookup("turbulentCollisions")),
     buoyantCollisions_(dict.lookup("buoyantCollisions")),
     laminarShearCollisions_(dict.lookup("laminarShearCollisions"))

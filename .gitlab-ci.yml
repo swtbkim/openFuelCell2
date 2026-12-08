@@ -1,0 +1,53 @@
+# openFuelCell2 continuous integration.
+# The lightweight stage needs only Python, Git, Bash and Make. The build stage
+# runs when OPENFOAM_IMAGE names an OpenFOAM-v2606 image with compilers, sourced
+# from /usr/lib/openfoam/openfoam2606/etc/bashrc (e.g. opencfd/openfoam-dev:2606).
+
+stages:
+  - lightweight
+  - build
+
+variables:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+lightweight:
+  stage: lightweight
+  image: python:3.12
+  script:
+    - python3 -B tests/check_case_paths.py
+    - python3 -B tests/check_case_paths.py --self-test
+    - python3 -B tests/check_bundled_tools.py
+    - python3 -B tests/check_bundled_tools.py --self-test
+    - python3 -B tests/style/check_sources.py
+    - python3 -B -m unittest discover -s tests/style -p 'test_*.py' -v
+    - python3 -B -m unittest discover -s tests/build -p 'test_*.py' -v
+    - python3 -B -m unittest discover -s run/tools/tests -p 'test_*.py' -v
+
+build-v2606:
+  stage: build
+  image: $OPENFOAM_IMAGE
+  rules:
+    - if: $OPENFOAM_IMAGE
+  variables:
+    FOAM_BASHRC: /usr/lib/openfoam/openfoam2606/etc/bashrc
+  script:
+    - |
+      bash -eo pipefail -c '
+      source "$FOAM_BASHRC"
+      export FOAM_USER_APPBIN="$CI_PROJECT_DIR/build/bin"
+      export FOAM_USER_LIBBIN="$CI_PROJECT_DIR/build/lib"
+      export PATH="$FOAM_USER_APPBIN:$PATH"
+      export LD_LIBRARY_PATH="$FOAM_USER_LIBBIN:$LD_LIBRARY_PATH"
+      mkdir -p "$FOAM_USER_APPBIN" "$FOAM_USER_LIBBIN"
+      echo "$WM_PROJECT_VERSION $WM_OPTIONS"
+      ./src/Allwmake -j "$(nproc)" 2>&1 | tee build.log
+      test -x "$FOAM_USER_APPBIN/openFuelCell"
+      test -x "$FOAM_USER_APPBIN/decomposeParID"
+      test -f "$FOAM_USER_LIBBIN/libfuelCellSystem.so"
+      openFuelCell -help > /dev/null
+      '
+  artifacts:
+    when: always
+    paths:
+      - build.log
+    expire_in: 1 week

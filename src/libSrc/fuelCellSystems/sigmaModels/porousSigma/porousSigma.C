@@ -31,7 +31,7 @@ Foam::sigmaModels::porousSigma::porousSigma
 )
 :
     sigmaModel(mesh, sigmaDictionary),
-    catalyst_(sigmaDictionary_.lookupOrDefault<bool>("catalyst", false))
+    catalyst_(sigmaDictionary_.getOrDefault<bool>("catalyst", false))
 {
     sigmaDictionary_.lookup("porosity") >> porosity_;
     sigmaDictionary_.lookup("sigma") >> sigma_;
@@ -63,7 +63,7 @@ void Foam::sigmaModels::porousSigma::correct(volScalarField& sigmaField) const
             {
                 scalar porNaf
                 (
-                    sigmaDictionary_.lookupOrDefault<scalar>("porNaf", 1.0)
+                    sigmaDictionary_.getOrDefault<scalar>("porNaf", 1.0)
                 );
 
                 sigmaField[cellI]

@@ -88,10 +88,10 @@ Foam::dissolvedModels::standardDWModel::standardDWModel
     ksi_(dict_.lookup("ksi")),
     nd_("nd", dimless, dict_),
     rhoOnEW_("rhoOnEW", dimMoles/dimVol, dict_),
-    iName_(dict_.lookupOrDefault<word>("i", "i")),
-    TName_(dict_.lookupOrDefault<word>("T", "T")),
-    relax_(dict_.lookupOrDefault<scalar>("relax", 0.0)),
-    corr_(dict_.lookupOrDefault<scalar>("corr", 1.0))
+    iName_(dict_.getOrDefault<word>("i", "i")),
+    TName_(dict_.getOrDefault<word>("T", "T")),
+    relax_(dict_.getOrDefault<scalar>("relax", 0.0)),
+    corr_(dict_.getOrDefault<scalar>("corr", 1.0))
 {
 }
 
@@ -200,10 +200,10 @@ bool Foam::dissolvedModels::standardDWModel::read(const dictionary& dict)
     dict0.lookup("ksi") >> ksi_;
     nd_ = dimensionedScalar("nd", dimless, dict0);
     rhoOnEW_ = dimensionedScalar("rhoOnEW", dimMoles/dimVol, dict0);
-    iName_ = word(dict0.lookupOrDefault<word>("i", "i"));
-    TName_ = word(dict0.lookupOrDefault<word>("T", "T"));
-    relax_ = scalar(dict0.lookupOrDefault<scalar>("relax", 0.0));
-    corr_ = scalar(dict0.lookupOrDefault<scalar>("corr", 1.0));
+    iName_ = word(dict0.getOrDefault<word>("i", "i"));
+    TName_ = word(dict0.getOrDefault<word>("T", "T"));
+    relax_ = scalar(dict0.getOrDefault<scalar>("relax", 0.0));
+    corr_ = scalar(dict0.getOrDefault<scalar>("corr", 1.0));
 
     return true;
 }

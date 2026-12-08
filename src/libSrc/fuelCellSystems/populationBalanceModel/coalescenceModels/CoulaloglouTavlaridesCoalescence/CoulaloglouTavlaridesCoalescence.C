@@ -56,8 +56,8 @@ CoulaloglouTavlaridesCoalescence
 )
 :
     coalescenceModel(popBal, dict),
-    C1_("C1", dimless, dict.lookupOrDefault<scalar>("C1", 2.8)),
-    C2_("C2", inv(dimArea), dict.lookupOrDefault<scalar>("C2", 1.83e9))
+    C1_("C1", dimless, dict.getOrDefault<scalar>("C1", 2.8)),
+    C2_("C2", inv(dimArea), dict.getOrDefault<scalar>("C2", 1.83e9))
 {
 }
 

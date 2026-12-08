@@ -98,6 +98,9 @@ public:
         //  each pathway's conductive current where requested
         void finalizeReactionCurrents();
 
+        //- Return the maximum sub-mesh Courant number, or -GREAT if none.
+        scalar CourantNo() const;
+
         //- Map sub-mesh contributions onto the main mesh.
         void mapToCell(fuelCellSystem&);
 

@@ -9,7 +9,7 @@
 
 """Prepare all tutorial region meshes without using solver output time directories."""
 # Serial preparation: generate/import the parent mesh, renumber, split regions, restore fields, install outputs.
-# Example: python3 run/tools/prepare_case.py --case run/SOFC
+# Example inside this case: python3 tools/prepare_case.py --case .
 # --mesh block runs blockMesh; existing reuses the parent mesh; unv imports the --unv file.
 # Inputs: system, constant and 0.orig. Outputs: parent/region polyMesh, 0, log.mesh
 # and .mesh-prepared.json. Previous meshes and initial fields are saved in .mesh-backups.
