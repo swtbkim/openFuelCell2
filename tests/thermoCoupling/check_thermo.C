@@ -97,6 +97,11 @@ int main(int argc, char* argv[])
     surfaceScalarField& rhoCpPhiCell = cell.rhoCpPhi();
     fvScalarMatrix& QdotCell = cell.Qdot();
     volScalarField& dQdotdTCell = cell.dQdotdT();
+    // thermalSecant state declared by the solver's createFields.H
+    scalarField TSecant(cell.T().size(), Zero);
+    scalarField qSecant(cell.T().size(), Zero);
+    scalarField cSecant(cell.T().size(), Zero);
+    bool secantPrimed = false;
 
     kCell = dimensionedScalar(kCell.dimensions(), 1);
     for (fvPatchScalarField& patch : kCell.boundaryFieldRef())
