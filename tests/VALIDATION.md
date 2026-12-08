@@ -2084,3 +2084,17 @@ SOFC (`relax 0.9`) was run for 40 steps and restarted from step 20:
 With 12-digit output, electrochemistry at step 21 matches the continuous run;
 the remaining 0.01 K and 5e-6 V differences start in the air pressure solve.
 The regression suite passed 14 of 14.
+
+## Clang compatibility (2026-12-08)
+
+GitHub PR #4. Clang 19.1.7 (conda-forge) in the v2606 image, `linux64Clang`
+rules, linked against the GCC-built OpenFOAM libraries. Clang rejected
+copy-initialisation of fields from `tmp` results; 32 declarations now use
+direct initialisation and two returns construct `scalarField` explicitly.
+`tests/thermoCoupling` now declares the `thermalSecant` state that `EEqns.H`
+uses; its build had failed since that option was added.
+
+Fresh GCC and Clang builds of the solver, tools and seven test executables
+have no errors. Both pass the regression suite 14 of 14 with all 91 thermal
+solves converged, and their 89 voltage and mean-T histories are identical at
+printed precision.

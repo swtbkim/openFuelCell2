@@ -10,6 +10,10 @@ units and use **main mesh** and **sub-mesh** in mesh-related explanations.
 Describe non-obvious local variables and algorithms; do not annotate every
 loop counter or repeat the spelling of an accessor.
 
+Initialise a field from an expression with `Type name(expr);`, not
+`Type name = expr;`: Clang rejects copy-initialisation from `tmp` as ambiguous.
+Return such expressions from by-value functions as `Type(expr)`.
+
 Prefer OpenFOAM `scalar`/`label`, fields/lists, ownership classes, math functions,
 `isA`/`refCast`, and `Info`/`FatalError` over parallel STL implementations.
 Keep implementations minimal and use native OpenFOAM facilities. Check required

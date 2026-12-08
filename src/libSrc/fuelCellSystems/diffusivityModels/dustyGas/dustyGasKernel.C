@@ -106,7 +106,7 @@ void Foam::dustyGasDiffusion::flux
         molar[i] = -(p*gradX[i] + X[i]*gradP)/(R*T);
     }
     LUsolve(resistance, molar);
-    const scalarField massFlux = W*molar;
+    const scalarField massFlux(W*molar);
     mass = massFlux - X*W/meanW*sum(massFlux);
 }
 

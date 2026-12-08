@@ -90,17 +90,17 @@ void Foam::regionTypes::solid::mapToCell(fuelCellSystem& fuelCell)
 
     fuelCell.Qdot() += heatSource0;
 
-    const scalarField rho = thermo_->rho();
-    const scalarField cp = thermo_->Cp();
+    const scalarField rho(thermo_->rho());
+    const scalarField cp(thermo_->Cp());
 
     //- rhoCpCell
     volScalarField& rhoCpCell = fuelCell.rhoCp();
 
-    const scalarField rhoCp = rho*cp;
+    const scalarField rhoCp(rho*cp);
 
     //- thermal conductivity
     volScalarField& kCell = fuelCell.k();
-    const scalarField kappa = thermo_->kappa();
+    const scalarField kappa(thermo_->kappa());
 
     rhoCpCell.rmap(rhoCp, cellMapIO_);
     rhoCpCell.correctBoundaryConditions();
@@ -117,7 +117,7 @@ void Foam::regionTypes::solid::mapFromCell(fuelCellSystem& fuelCell)
     volScalarField& he = thermo_->he();
     volScalarField& p = thermo_->p();
 
-    volScalarField T = thermo_->T();
+    volScalarField T(thermo_->T());
 
     forAll(T, cellI)
     {

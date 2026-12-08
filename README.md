@@ -21,7 +21,8 @@ are not interchangeable with this build environment.
 
 Requirements:
 
-- OpenFOAM-v2606 with its compiler, `wmake` and runtime environment.
+- OpenFOAM-v2606 with its compiler, `wmake` and runtime environment;
+  GCC and Clang 19 both build the sources.
 - Bash, Make and Python 3.8 or newer for tutorial preparation.
 - MPI for parallel calculations; a working Scotch decomposition library if
   selecting `method scotch` instead of the default `simple`.

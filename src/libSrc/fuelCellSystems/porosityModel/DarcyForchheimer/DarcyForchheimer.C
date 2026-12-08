@@ -384,7 +384,7 @@ void Foam::porousZones::DarcyForchheimer::correctU
         = mesh_.lookupObject<volScalarField>(alpha2Name);
 
     //- temperary velocities
-    volVectorField U10 = dpcds & fvc::grad(alpha1);
+    volVectorField U10(dpcds & fvc::grad(alpha1));
 
     //- Regularised phase fractions and viscosities. Both terms below divide by
     //  alpha1^2*mu1; at alpha1 -> 0 that is a double singularity which

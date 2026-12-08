@@ -268,8 +268,11 @@ void Foam::membraneWaterTransport::correct(const scalarField& temperature)
 
 Foam::scalarField Foam::membraneWaterTransport::resistance() const
 {
-    return sumColumns(mesh_.V().field()/conductivity_.primitiveField())
-        /mesh_.magSf().boundaryField()[patches_[0]];
+    return scalarField
+    (
+        sumColumns(mesh_.V().field()/conductivity_.primitiveField())
+       /mesh_.magSf().boundaryField()[patches_[0]]
+    );
 }
 
 
@@ -363,8 +366,11 @@ Foam::scalarField Foam::membraneWaterTransport::waterFlux(label side) const
 {
     const label patchi = patches_[side];
     const fvPatchScalarField& water = lambda_.boundaryField()[patchi];
-    return drag_.boundaryField()[patchi]*water
-        - diffusion_.boundaryField()[patchi]*water.snGrad();
+    return scalarField
+    (
+        drag_.boundaryField()[patchi]*water
+      - diffusion_.boundaryField()[patchi]*water.snGrad()
+    );
 }
 
 

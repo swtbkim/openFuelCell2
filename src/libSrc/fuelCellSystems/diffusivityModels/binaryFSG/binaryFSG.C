@@ -164,7 +164,7 @@ void Foam::diffusivityModels::binaryFSG::evaluate()
     const volScalarField& T = mesh_.lookupObject<volScalarField>(Tname_);
     const volScalarField& p = mesh_.lookupObject<volScalarField>(pName_);
 
-    scalarField pTot = p/pAtm;
+    scalarField pTot(p/pAtm);
 
     forAll(cells_, i)
     {

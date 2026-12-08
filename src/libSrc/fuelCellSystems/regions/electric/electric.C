@@ -598,7 +598,7 @@ void Foam::regionTypes::electric::mapToCell(fuelCellSystem& fuelCell)
     Info<< "Map " << name() << " to Cell " << nl << endl;
 
     //- heat source
-    volScalarField heatSource = (i_ & i_)/sigmaField_;
+    volScalarField heatSource((i_ & i_)/sigmaField_);
     volScalarField heatSource0
     (
         IOobject("heatSource", mesh_.time().timeName(), mesh_),

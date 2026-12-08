@@ -82,7 +82,7 @@ Foam::sigmaModels::generalSigma::~generalSigma()
 
 void Foam::sigmaModels::generalSigma::correct(volScalarField& sigmaField) const
 {
-    const scalarField sigma = this->sigma()();
+    const scalarField sigma(this->sigma()());
     const scalar prob = probablity();
 
     forAll(cellZoneIDs_, zoneI)
