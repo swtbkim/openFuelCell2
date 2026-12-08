@@ -94,7 +94,8 @@ Foam::activationOverpotentialModel::activationOverpotentialModel
             ),
             phase.mesh().time().timeName(),
             phase.mesh(),
-            IOobject::NO_READ,
+            // Restart from the written overpotential; a new run starts at 0.
+            IOobject::READ_IF_PRESENT,
             IOobject::AUTO_WRITE
         ),
         phase.mesh(),

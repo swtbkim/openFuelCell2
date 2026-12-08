@@ -2069,3 +2069,18 @@ The secant left SOFC (1219.52 K) unchanged. HTPEMFC needs no change: its
 largest max-T step change falls from 0.58 K (steps 1--20) to 0.0013 K after
 step 80, with residual 8.3e-7. The regression suite passed 14 of 14 with no
 unconverged `T` solve. This is numerical convergence, not physical validation.
+
+## Activation overpotential restart (2026-12-08)
+
+`eta` is now read when present (GitHub issue #3); a new run still starts at 0.
+SOFC (`relax 0.9`) was run for 40 steps and restarted from step 20:
+
+| Run | Step 21 first-iteration current, ccl / acl [A] | Step 40 voltage [V] |
+| --- | --- | --- |
+| Continuous | 0.5861 / 0.6559 | 0.798276 |
+| Restart, new library | 0.5861 / 0.6559 | 0.798270 |
+| Restart, old library | 0.5169 / 0.5838 | 0.798456 |
+
+With 12-digit output, electrochemistry at step 21 matches the continuous run;
+the remaining 0.01 K and 5e-6 V differences start in the air pressure solve.
+The regression suite passed 14 of 14.
