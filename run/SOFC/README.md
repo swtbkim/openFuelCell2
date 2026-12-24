@@ -9,12 +9,14 @@ Air side:  0.5 O2 + 2 e- -> O^2-
 Overall:   H2 + 0.5 O2 -> H2O
 ```
 
-The temperature templates are 973.15 K (700 degrees C). The signed collector
+The temperature templates start from 973.15 K (700 degrees C). The air and
+fuel inlets are 873.15 K (600 degrees C), set to the same value in the main
+`0.orig/T` and in `0.orig/air/T` and `0.orig/fuel/T`. The signed collector
 target is +8000 A/m2 at `phiEC/interconnect0`. The air velocity template supplies
 2 m/s at the inlet; species input uses native mass-fraction fields.
-The fuel inlet supplies 0.34 m/s at 973.15 K and approximately 1 bar, with
-H2 mass fraction 0.9. Its hydrogen feed supports about 0.80 A; the imposed
-0.64 A therefore corresponds to about 80% inlet hydrogen utilization.
+The fuel inlet supplies 0.34 m/s at 873.15 K and approximately 1 bar, with
+H2 mass fraction 0.9. Its hydrogen feed supports about 0.90 A; the imposed
+0.64 A therefore corresponds to about 71% inlet hydrogen utilization.
 
 ## Porous diffusion
 

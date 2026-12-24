@@ -1,9 +1,9 @@
 # openFuelCell2 — SOFC with CO/H2/H2O/CO2 fuel
 
 This case extends `run/SOFC` to supply four gas species to the fuel channel and
-anode porous layer. The cathode, geometry, operating temperature (973.15 K), and
-pressure (approximately 1 bar) follow the original SOFC tutorial. The air
-inlet velocity is 6 m/s.
+anode porous layer. The cathode, geometry, temperature templates (973.15 K
+initial field, 873.15 K inlets), and pressure (approximately 1 bar) follow the
+original SOFC tutorial. The air inlet velocity is 6 m/s.
 
 The illustrative inlet mole fractions and corresponding mass fractions are:
 

@@ -112,7 +112,8 @@ and MPI sums. It solves only one voltage scalar in galvanostatic mode.
 The volume mode's `nCouplingIter` does not iterate this face model.
 
 At the supplied 8000 A/m2 target, the 0.34 m/s fuel inlet gives approximately
-80% inlet hydrogen utilization at 973.15 K and 1 bar. Both gases use 0.3
+71% inlet hydrogen utilization at the 873.15 K inlet temperature and 1 bar.
+Both gases use 0.3
 pressure relaxation and 0.7 velocity relaxation. Native PCG/DIC solves air
 pressure to absolute tolerance 1e-10, with at most 2000 iterations. The
 single-phase loop establishes the pressure-corrected mass flux before solving

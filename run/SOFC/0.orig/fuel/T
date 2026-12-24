@@ -27,7 +27,7 @@ boundaryField
     fuelInlet
     {
         type            fixedValue;
-        value           $internalField;
+        value           uniform 873.15;
     }
 
     fuelOutlet

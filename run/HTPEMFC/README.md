@@ -8,10 +8,9 @@ Air side:  0.5 O2 + 2 H+ + 2 e- -> H2O
 Overall:   H2 + 0.5 O2 -> H2O
 ```
 
-The main mesh and air temperature templates are 434.15 K (161 degrees C).
-The fuel `0.orig/fuel/T` template is 353.15 K (80 degrees C); it is not a
-uniform-temperature initialization. Review main mesh and sub-mesh boundary conditions
-together when choosing operating temperatures. The signed collector target is
+The main mesh, air and fuel temperature templates are 434.15 K (161 degrees C).
+Review main mesh and sub-mesh boundary conditions together when choosing
+operating temperatures. The signed collector target is
 +8000 A/m2 at `phiEC/interconnect0`.
 
 ## Environment and case layout
