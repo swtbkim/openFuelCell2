@@ -11,6 +11,7 @@
 #include "fvMesh.H"
 #include "IOdictionary.H"
 #include "volFields.H"
+#include "coupledFvPatch.H"
 #include "inletOutletFvPatchFields.H"
 #include "fixedGradientFvPatchFields.H"
 #include "IFstream.H"
@@ -337,7 +338,8 @@ void prepareMoleFractionFields(const fvMesh& mesh, const word& phaseName)
             FatalErrorInFunction << inputName << " must be dimensionless"
                 << exit(FatalError);
         }
-        input[i].boundaryFieldRef().evaluateCoupled<void>();
+        // Explicit patch type: evaluateCoupled<void>() does not compile on v2412
+        input[i].boundaryFieldRef().evaluateCoupled<coupledFvPatch>();
         output.set
         (
             i,
