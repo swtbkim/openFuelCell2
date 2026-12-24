@@ -27,13 +27,74 @@ addToRunTimeSelectionTable(regionType, fluid, dictionary);
 
 // * * * * * * * * * * * * * * Private functions * * * * * * * * * * * * * * //
 
+void Foam::regionTypes::fluid::checkBoundaryT
+(
+    const volScalarField& T,
+    const volScalarField& T0
+) const
+{
+    // The sub-mesh value gives the density of the boundary mass flux, the
+    // main-mesh value the temperature of the inflow in the energy equation.
+    // Nothing else couples the two inputs, so they are compared here.
+    const scalar relTol = 1e-6;
+
+    forAll(patchesMapIO_, patchI)
+    {
+        const label patch0 = patchesMapIO_[patchI];
+
+        if (patch0 < 0 || patch0 >= mesh_.boundary().size())
+        {
+            continue;
+        }
+
+        const fvPatchScalarField& Tp = T.boundaryField()[patchI];
+        const fvPatchScalarField& Tp0 = T0.boundaryField()[patch0];
+
+        if (!Tp.fixesValue() || !Tp0.fixesValue())
+        {
+            continue;
+        }
+
+        const label start = this->boundary()[patchI].patch().start();
+        const label start0 = mesh_.boundary()[patch0].patch().start();
+
+        // Main-mesh values on the faces of the sub-mesh patch
+        scalarField Tmain(Tp.size());
+
+        forAll(Tmain, faceI)
+        {
+            Tmain[faceI] = Tp0[faceMap_[start + faceI] - start0];
+        }
+
+        const scalarField& Tsub = Tp;
+
+        const scalar maxDiff = gMax(mag(Tsub - Tmain));
+
+        if (maxDiff > relTol*gMax(Tmain))
+        {
+            WarningInFunction
+                << "Fixed temperature of sub-mesh " << name() << " on patch "
+                << Tp.patch().name() << " (mean " << gAverage(Tsub)
+                << " K) differs from the main mesh on patch "
+                << Tp0.patch().name() << " (mean " << gAverage(Tmain)
+                << " K) by up to " << maxDiff << " K." << nl
+                << "    The sub-mesh value sets the density of the boundary "
+                << "mass flux, the main-mesh value the temperature of the "
+                << "inflow in the energy equation." << endl;
+        }
+    }
+}
+
+
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::regionTypes::fluid::fluid(const fvMesh& mesh, const word& regionName)
 :
     regionType(mesh, regionName),
 
-    mesh_(mesh)
+    mesh_(mesh),
+
+    boundaryTChecked_(false)
 {
     //- correct fluid, solve the mass and momentum equations, singlePhase and twoPhase.
     phases_ = phaseSystem::New(*this);
@@ -286,6 +347,13 @@ void Foam::regionTypes::fluid::mapFromCell(fuelCellSystem& fuelCell)
     }
 
     T.correctBoundaryConditions();
+
+    if (!boundaryTChecked_)
+    {
+        boundaryTChecked_ = true;
+        checkBoundaryT(T, fuelCell.T());
+    }
+
     he = phase.thermoRef().he(p, T).ref();
 
     he.correctBoundaryConditions();

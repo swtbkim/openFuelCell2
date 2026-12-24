@@ -53,6 +53,17 @@ protected:
         //- phase type
         autoPtr<phaseSystem> phases_;
 
+        //- True once the fixed boundary temperatures have been compared.
+        bool boundaryTChecked_;
+
+        //- Warn where a fixed sub-mesh boundary temperature differs from the
+        //  fixed main-mesh temperature on the same patch [K].
+        void checkBoundaryT
+        (
+            const volScalarField& T,
+            const volScalarField& T0
+        ) const;
+
 
 public:
     //- Declare runtime type information.
