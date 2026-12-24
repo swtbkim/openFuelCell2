@@ -154,6 +154,11 @@ void Foam::activationOverpotentialModels::ButlerVolmer<Thermo>::correct()
     scalar n = this->nernst_->rxnList()["e"];
     scalar sign = n/mag(n);
 
+    // Branch transfer coefficients: alphaA/alphaC where specified, otherwise
+    // alpha and 1 - alpha.
+    const scalar alphaF = this->alphaForward(n);
+    const scalar alphaR = this->alphaReverse(n);
+
     //- The total current: volume averaged
     scalar Rj(0.0);
 
@@ -205,9 +210,8 @@ void Foam::activationOverpotentialModels::ButlerVolmer<Thermo>::correct()
         // consistent with the current that is actually reported.
         const scalar RT = Rgas*T[fluidId];
 
-        scalar argForward = n*this->alpha_*F*eta[fluidId]/RT;
-        scalar argReverse
-            = -n*(scalar(1) - this->alpha_)*F*eta[fluidId]/RT;
+        scalar argForward = n*alphaF*F*eta[fluidId]/RT;
+        scalar argReverse = -n*alphaR*F*eta[fluidId]/RT;
 
         const scalar argMag = max(mag(argForward), mag(argReverse));
         maxExpArgSeen = max(maxExpArgSeen, argMag);
@@ -225,8 +229,7 @@ void Foam::activationOverpotentialModels::ButlerVolmer<Thermo>::correct()
         // Signed Butler-Volmer current and its positive equation Jacobian.
         j[fluidId] = prefactor*(expForward - expReverse);
         const scalar jPrime = mag(n)*F/RT*prefactor
-            *(this->alpha_*expForward
-               + (scalar(1) - this->alpha_)*expReverse);
+            *(alphaF*expForward + alphaR*expReverse);
 
         //- anode side: SE = Rj, SI = -Rj
         //- cathode side: SE = -Rj, SI = Rj

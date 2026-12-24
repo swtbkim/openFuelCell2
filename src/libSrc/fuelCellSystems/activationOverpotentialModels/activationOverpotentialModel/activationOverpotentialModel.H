@@ -93,6 +93,12 @@ protected:
         scalar relax_;
         //- Electrochemical charge-transfer coefficient.
         scalar alpha_;
+        //- Optional transfer coefficient of the anodic (oxidation) branch,
+        //  the one that grows with eta > 0. Negative when not specified.
+        scalar alphaA_;
+        //- Optional transfer coefficient of the cathodic (reduction) branch,
+        //  the one that grows with eta < 0. Negative when not specified.
+        scalar alphaC_;
         //- Exponent applied to the available phase fraction.
         scalar gamma_;
         //- Reference volumetric exchange-current density [A/m3].
@@ -103,6 +109,25 @@ protected:
 
         //- Create nernst model
         void createNernst();
+
+        //- Transfer coefficient of the reaction as written in RxnList, for
+        //  the electron coefficient n of that list. An oxidation (n > 0)
+        //  takes alphaA and a reduction (n < 0) takes alphaC, so both
+        //  keywords keep their meaning when RxnList is reversed between
+        //  fuel-cell and electrolysis operation. Falls back to alpha.
+        scalar alphaForward(const scalar n) const
+        {
+            const scalar a = (n > 0) ? alphaA_ : alphaC_;
+            return (a > 0) ? a : alpha_;
+        }
+
+        //- Transfer coefficient of the reverse of the reaction as written
+        //  in RxnList. Falls back to 1 - alpha.
+        scalar alphaReverse(const scalar n) const
+        {
+            const scalar a = (n > 0) ? alphaC_ : alphaA_;
+            return (a > 0) ? a : scalar(1) - alpha_;
+        }
 
 public:
     //- Runtime type information

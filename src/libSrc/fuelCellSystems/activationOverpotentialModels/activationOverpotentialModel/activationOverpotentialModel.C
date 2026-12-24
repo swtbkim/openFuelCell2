@@ -108,6 +108,8 @@ Foam::activationOverpotentialModel::activationOverpotentialModel
     phiNames_(dict_.lookup("phiNames")),
     relax_(dict_.getOrDefault<scalar>("relax", 1.0)),
     alpha_(dict_.getOrDefault<scalar>("alpha", 0.5)),
+    alphaA_(dict_.getOrDefault<scalar>("alphaA", -1)),
+    alphaC_(dict_.getOrDefault<scalar>("alphaC", -1)),
     gamma_(dict_.getOrDefault<scalar>("gamma", 1.0)),
     j0_("j0", dimCurrent/dimVolume, dict_),
 
@@ -129,6 +131,19 @@ Foam::activationOverpotentialModel::activationOverpotentialModel
         dimensionedScalar("j", dimCurrent/dimVolume, 0.0)
     )
 {
+    // A negative value marks an unspecified coefficient, so a specified one
+    // has to be positive.
+    if
+    (
+        (dict_.found("alphaA") && alphaA_ <= 0)
+     || (dict_.found("alphaC") && alphaC_ <= 0)
+    )
+    {
+        FatalIOErrorInFunction(dict_)
+            << "alphaA and alphaC must be positive when specified, got"
+            << " alphaA = " << alphaA_ << ", alphaC = " << alphaC_
+            << exit(FatalIOError);
+    }
 }
 
 

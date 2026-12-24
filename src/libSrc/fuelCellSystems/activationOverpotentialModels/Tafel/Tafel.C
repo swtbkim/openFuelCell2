@@ -121,6 +121,10 @@ void Foam::activationOverpotentialModels::Tafel<Thermo>::correct()
     scalar n = this->nernst_->rxnList()["e"];
     scalar sign = n/mag(n);
 
+    // Transfer coefficient of the reaction as written: alphaA for an
+    // oxidation, alphaC for a reduction, otherwise alpha.
+    const scalar alphaF = this->alphaForward(n);
+
     forAll(cells, cellI)
     {
         //- get cell IDs
@@ -139,11 +143,11 @@ void Foam::activationOverpotentialModels::Tafel<Thermo>::correct()
             *Foam::pow(s[fluidId], this->gamma_)
             *Foam::exp
             (
-                n*this->alpha_*F*eta[fluidId]/Rgas
+                n*alphaF*F*eta[fluidId]/Rgas
                         /T[fluidId]
             );
         const scalar jPrime
-            = mag(n)*this->alpha_*F/Rgas/T[fluidId]*j[fluidId];
+            = mag(n)*alphaF*F/Rgas/T[fluidId]*j[fluidId];
 
         //- anode side: SE = Rj, SI = -Rj
         //- cathode side: SE = -Rj, SI = Rj
