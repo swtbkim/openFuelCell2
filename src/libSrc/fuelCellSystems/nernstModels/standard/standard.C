@@ -137,6 +137,14 @@ void Foam::nernstModels::standard<Thermo, OtherThermo>::correct()
     nernst = -(-(this->deltaH() - deltaHS) - Rgas*T*Foam::log(Qrxn))
         /this->rxnList()["e"]/F;
 
+    // Reaction entropy at the partial pressures of the mixture. An ideal gas
+    // has S_i(X_i*p) = S_i(p) - R*ln(X_i), so the composition term that the
+    // potential takes from Qrxn belongs to deltaS as well. Without it the
+    // reversible heat T*deltaS does not balance the electrical work of that
+    // term, and the heat of the reaction differs from
+    // j*(electrode potential difference - deltaH/(n F)).
+    this->deltaS() -= Rgas*Foam::log(Qrxn);
+
     Info<< "Nernst " << this->operator()().mesh().name()
         << ": min = " << Foam::min(this->operator()().primitiveField())
         << ", mean = " << Foam::average(this->operator()().primitiveField())
