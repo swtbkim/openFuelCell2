@@ -641,6 +641,11 @@ void Foam::regionTypes::electric::mapToCell(fuelCellSystem& fuelCell)
 
     //- heat source
     volScalarField heatSource((i_ & i_)/sigmaField_);
+
+    // Joule heat of the region [W], reported only.
+    Info<< "Joule " << name() << ": "
+        << Foam::gSum(heatSource.primitiveField()*this->V()) << " W" << endl;
+
     volScalarField heatSource0
     (
         IOobject("heatSource", mesh_.time().timeName(), mesh_),

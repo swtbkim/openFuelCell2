@@ -193,6 +193,12 @@ Foam::tmp<Foam::volScalarField> Foam::activationOverpotentialModel::Qdot() const
     scalar n = nernst_->rxnList()["e"];
     scalar sign = n/mag(n);
 
+    // Heat budget of the zone [W]: activation (irreversible) and reversible
+    // part, with the mean reaction entropy. Reported only; q is not affected.
+    scalar Qirr = 0;
+    scalar Qrev = 0;
+    scalar deltaSSum = 0;
+
     forAll(cells, cellI)
     {
         label fluidId = cells[cellI];
@@ -201,7 +207,24 @@ Foam::tmp<Foam::volScalarField> Foam::activationOverpotentialModel::Qdot() const
             *(sign*eta[fluidId]
                - T[fluidId]*nernst_->deltaS()[fluidId]
                    /mag(nernst_->rxnList()["e"])/F);
+
+        Qirr += fluidPhase.V()[fluidId]*j[fluidId]*sign*eta[fluidId];
+        Qrev -= fluidPhase.V()[fluidId]*j[fluidId]
+            *T[fluidId]*nernst_->deltaS()[fluidId]
+            /mag(nernst_->rxnList()["e"])/F;
+        deltaSSum += nernst_->deltaS()[fluidId];
     }
+
+    label nCells = cells.size();
+
+    reduce(Qirr, sumOp<scalar>());
+    reduce(Qrev, sumOp<scalar>());
+    reduce(deltaSSum, sumOp<scalar>());
+    reduce(nCells, sumOp<label>());
+
+    Info<< "Qdot " << zoneName_ << ": irr = " << Qirr << " W, rev = " << Qrev
+        << " W, mean deltaS = " << deltaSSum/max(nCells, label(1))
+        << " J/mol/K" << endl;
 
     return q;
 }
