@@ -15,6 +15,7 @@
 #include "NernstModelTemplate.H"
 #include "standard.H"
 #include "fixedValue.H"
+#include "overallReaction.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -151,6 +152,28 @@ makeNernstModel(fixedValue, gasEThermoPhysics, icoPoly8EThermoPhysics);
 makeSpecieNernstModel
 (
     fixedValue,
+    constGasEThermoPhysics,
+    icoPoly8EThermoPhysics
+);
+
+makeNernstModel(overallReaction, gasEThermoPhysics, constFluidEThermoPhysics);
+makeSpecieNernstModel(overallReaction, gasEThermoPhysics, gasEThermoPhysics);
+makeSpecieNernstModel
+(
+    overallReaction,
+    constGasEThermoPhysics,
+    constFluidEThermoPhysics
+);
+makeSpecieNernstModel
+(
+    overallReaction,
+    constGasEThermoPhysics,
+    constGasEThermoPhysics
+);
+makeNernstModel(overallReaction, gasEThermoPhysics, icoPoly8EThermoPhysics);
+makeSpecieNernstModel
+(
+    overallReaction,
     constGasEThermoPhysics,
     icoPoly8EThermoPhysics
 );
