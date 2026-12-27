@@ -11,10 +11,10 @@ and build/verification workflows. Current tutorial commands are documented in
 
 This repository is a modified version of
 [openFuelCell2/openFuelCell2](https://github.com/openFuelCell2/openFuelCell2),
-not the official distribution. Its `master` branch follows upstream. The
-`develop` branch adds the changes listed below on top of upstream `master` at
-commit `72e4415` (2026-12-08); everything else is upstream code. The commit
-messages on `develop` describe each change and how it was checked.
+not the official distribution. It adds the changes listed below on top of
+upstream `master` at commit `72e4415` (2026-12-08); everything else is
+upstream code. The commit messages describe each change and how it was
+checked.
 
 The fork is built and tested with **OpenFOAM-v2412** only. Upstream supports
 OpenFOAM-v2606, and the remaining sections of this file are upstream's.
