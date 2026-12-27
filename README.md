@@ -7,6 +7,47 @@ repository-local maintenance skill, source/interface map, numerical invariants
 and build/verification workflows. Current tutorial commands are documented in
 [run/README.md](run/README.md).
 
+## About this fork
+
+This repository is a modified version of
+[openFuelCell2/openFuelCell2](https://github.com/openFuelCell2/openFuelCell2),
+not the official distribution. Its `master` branch follows upstream. The
+`develop` branch adds the changes listed below on top of upstream `master` at
+commit `72e4415` (2026-12-08); everything else is upstream code. The commit
+messages on `develop` describe each change and how it was checked.
+
+The fork is built and tested with **OpenFOAM-v2412** only. Upstream supports
+OpenFOAM-v2606, and the remaining sections of this file are upstream's.
+
+Solver changes:
+
+- **OpenFOAM-v2412 build**: one call in `compositionInput.C` names the coupled
+  patch type explicitly so that the sources compile with v2412.
+- **`kohSigma` conductivity model**: ionic conductivity of aqueous KOH
+  (Gilliam et al., 2007) as a function of molarity and temperature, with an
+  optional diaphragm correction.
+- **`alphaA` and `alphaC`**: optional separate transfer coefficients for the
+  oxidation and reduction branches of the Butler-Volmer and Tafel models.
+  Cases without these keywords behave as before.
+- **`overallReaction` Nernst model**: cell voltage from the enthalpy and
+  entropy of one overall reaction, split between the electrodes. It adds no
+  reversible heat.
+- **`standard` Nernst model**: the reaction entropy includes the composition
+  term `-R ln(Q)`, so the reversible heat is consistent with the potential.
+  The potential is unchanged; temperatures of cases that use this model change.
+- **Heat-budget report**: `Qdot <zone>` and `Joule <region>` log lines every
+  time step. Results are not affected.
+- **Boundary temperature check**: a warning on the first time step where a
+  fixed temperature on a fluid sub-mesh patch differs from the main-mesh value
+  on the same patch. Results are not affected.
+
+Tutorial changes:
+
+- **SOFC, SOFC_X, SOFC_CO_H2, SOFC_surface**: the air and fuel sub-mesh inlet
+  temperatures are 873.15 K, the main-mesh value (upstream: 973.15 K).
+- **HTPEMFC**: the fuel sub-mesh temperature is 434.15 K, the main-mesh value
+  (upstream: 353.15 K).
+
 ## About the code
 
 The source code was developed from a previous open-source repository called [openFuelCell](http://openfuelcell.sourceforge.net/). It was also inspired by the standard solver "reactingTwoPhaseEulerFoam" in OpenFOAM®. The solver can consider coupled problems with multi-region and multi-physics issues, including single and two phase flows, multiple species components, charge transfer, and electrochemical reactions in different regions. More applications and solvers will be available in the future.
