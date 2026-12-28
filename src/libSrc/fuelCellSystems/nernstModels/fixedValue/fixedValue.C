@@ -147,6 +147,12 @@ void Foam::nernstModels::fixedValue<Thermo, OtherThermo>::correct()
 
     nernst = E0_.value() + Rgas*T*logActivity/this->rxnList()["e"]/F;
 
+    // Reaction entropy at the partial pressures of the mixture, as in the
+    // standard model: S_i(X_i*p) = S_i(p) - R*ln(X_i). S(p, T) above already
+    // holds the pressure part. deltaS sets the reversible heat only; the
+    // prescribed-E0 voltage is not affected.
+    this->deltaS() -= Rgas*Foam::log(Qrxn);
+
     Info<< "Nernst " << this->operator()().mesh().name()
         << ": min = " << Foam::min(this->operator()().primitiveField())
         << ", mean = " << Foam::average(this->operator()().primitiveField())

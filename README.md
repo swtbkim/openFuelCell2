@@ -32,9 +32,11 @@ Solver changes:
 - **`overallReaction` Nernst model**: cell voltage from the enthalpy and
   entropy of one overall reaction, split between the electrodes. It adds no
   reversible heat.
-- **`standard` Nernst model**: the reaction entropy includes the composition
-  term `-R ln(Q)`, so the reversible heat is consistent with the potential.
-  The potential is unchanged; temperatures of cases that use this model change.
+- **`standard` and `fixedValue` Nernst models**: the reaction entropy includes
+  the composition term `-R ln(Q)`. With `standard` the reversible heat is then
+  consistent with the potential; with `fixedValue` only as far as the
+  prescribed `E0` matches the thermodynamic data. The potential is unchanged;
+  temperatures of cases that use these models change.
 - **Heat-budget report**: `Qdot <zone>` and `Joule <region>` log lines every
   time step. Results are not affected.
 - **Boundary temperature check**: a warning on the first time step where a
